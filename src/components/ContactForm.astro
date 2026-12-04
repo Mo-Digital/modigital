@@ -7,12 +7,16 @@
  * - Ohne PUBLIC_FORM_ENDPOINT: Es öffnet sich eine vorausgefüllte E-Mail an info@mo-digital.net.
  * - Mit PUBLIC_FORM_ENDPOINT: POST (multipart/form-data). Felder: name, email, company, message, services[], website (Honeypot).
  * - Mit PUBLIC_FORM_KEY (Web3Forms-Zugangsschlüssel): Anfragen kommen direkt per E-Mail an.
+ * - Mit PUBLIC_CAL_LINK (z. B. "mo-digital/erstgespraech"): Nach dem Absenden kann direkt ein Termin gebucht werden.
+ *   Der Cal.com-Kalender lädt erst nach Klick. PUBLIC_CAL_ORIGIN: https://cal.com (Standard) oder https://cal.eu.
  */
 import { contactServices, site } from '../content/site';
 import AscentSymbol from './AscentSymbol.astro';
 const formKey = import.meta.env.PUBLIC_FORM_KEY ?? '';
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || (formKey ? 'https://api.web3forms.com/submit' : '');
 const total = 5;
+const calLink = (import.meta.env.PUBLIC_CAL_LINK ?? '').replace(/^https?:\/\/[^/]+\//, '').replace(/^\/|\/$/g, '');
+const calOrigin = (import.meta.env.PUBLIC_CAL_ORIGIN || 'https://cal.com').replace(/\/$/, '');
 ---
 
 <div class="cform-wrap" data-cform-wrap>
@@ -163,6 +167,29 @@ const total = 5;
       <span class="dot" style="width:7px;height:7px"></span>
       <span data-success-text>Ich melde mich innerhalb von 24 Stunden persönlich bei dir.</span>
     </p>
+    {
+      calLink && (
+        <div class="cbook" data-book data-cal-link={calLink} data-cal-origin={calOrigin}>
+          <div class="hairline mt-12" />
+          <p class="t-label mt-10 text-silver">Noch schneller</p>
+          <p class="t-h3 mt-4 max-w-[24ch]">Wähl direkt einen Termin für dein Erstgespräch.</p>
+          <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <button type="button" class="btn" data-book-open>
+              <span class="btn-dot" aria-hidden="true" />
+              Termin wählen
+            </button>
+            <a class="link text-silver" href={`${calOrigin}/${calLink}`} target="_blank" rel="noopener">
+              Kalender in neuem Tab<span class="sr-only"> (öffnet Cal.com)</span>
+            </a>
+          </div>
+          <p class="mt-5 text-sm text-silver">
+            Der Kalender wird erst nach deinem Klick von Cal.com geladen.{' '}
+            <a class="link" href="/datenschutz/">Datenschutz</a>
+          </p>
+          <div class="cbook-frame" data-book-frame id="cbook-frame" hidden />
+        </div>
+      )
+    }
   </div>
 </div>
 
@@ -449,6 +476,16 @@ const total = 5;
   }
 
   /* ── Erfolg */
+  .cbook-frame {
+    margin-top: 2rem;
+    min-height: 34rem;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background: var(--color-graphite);
+  }
+  .cbook-frame[hidden] {
+    display: none;
+  }
   .csuccess {
     outline: none;
   }

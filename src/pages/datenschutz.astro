@@ -3,6 +3,8 @@ import Legal from '../layouts/Legal.astro';
 import { site } from '../content/site';
 const formKey = import.meta.env.PUBLIC_FORM_KEY ?? '';
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+const calLink = import.meta.env.PUBLIC_CAL_LINK ?? '';
+const calEu = (import.meta.env.PUBLIC_CAL_ORIGIN ?? '').includes('cal.eu');
 ---
 
 <Legal
@@ -72,6 +74,27 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
         Das Formular übermittelt keine Daten an einen Server: Es öffnet dein E-Mail-Programm mit einer vorausgefüllten
         Nachricht. Die Übertragung erfolgt erst, wenn du diese E-Mail selbst absendest.
       </p>
+    )
+  }
+
+  {
+    calLink && (
+      <>
+        <h3>Terminbuchung über Cal.com</h3>
+        <p>
+          Nach dem Absenden des Formulars kannst du freiwillig direkt einen Termin buchen. Dafür nutze ich den Dienst
+          Cal.com (Cal.com, Inc.). Der Buchungskalender wird erst geladen, wenn du auf „Termin wählen“ klickst; vorher
+          wird keine Verbindung zu Cal.com aufgebaut. Beim Laden werden technische Daten (u. a. IP-Adresse) und bei
+          einer Buchung deine Angaben (Name, E-Mail-Adresse, gewählter Termin, ggf. Notiz) an Cal.com übermittelt und
+          dort zur Terminverwaltung gespeichert.{' '}
+          {calEu
+            ? 'Die Daten werden auf Servern in der EU verarbeitet.'
+            : 'Dabei kann eine Übermittlung in die USA stattfinden.'}{' '}
+          Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) und Art. 6 Abs. 1 lit. a DSGVO
+          (dein Klick auf „Termin wählen“). Weitere Informationen:{' '}
+          <a href="https://cal.com/privacy" rel="noopener" target="_blank">cal.com/privacy</a>.
+        </p>
+      </>
     )
   }
 

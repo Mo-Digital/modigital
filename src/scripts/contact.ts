@@ -23,6 +23,55 @@ type Step = {
 
 const firstName = (v: string) => v.trim().split(/\s+/)[0] ?? '';
 
+/* ── Termin direkt buchen (Cal.com, lädt erst nach Klick) */
+type CalFn = ((...args: unknown[]) => void) & { q?: unknown[]; ns?: Record<string, unknown>; loaded?: boolean };
+function loadCal(origin: string) {
+  const w = window as unknown as { Cal?: CalFn };
+  if (w.Cal) return w.Cal;
+  const script = origin.replace('https://', 'https://app.') + '/embed/embed.js';
+  const cal: CalFn = function (...args: unknown[]) {
+    if (!cal.loaded) {
+      const s = document.createElement('script');
+      s.src = script;
+      s.async = true;
+      document.head.appendChild(s);
+      cal.loaded = true;
+    }
+    cal.q!.push(args);
+  } as CalFn;
+  cal.q = [];
+  cal.ns = {};
+  w.Cal = cal;
+  cal('init', { origin });
+  return cal;
+}
+
+function initBooking(wrap: HTMLElement, getName: () => string, getEmail: () => string) {
+  const book = $<HTMLElement>('[data-book]', wrap);
+  const btn = $<HTMLButtonElement>('[data-book-open]', wrap);
+  const frame = $<HTMLElement>('[data-book-frame]', wrap);
+  if (!book || !btn || !frame) return;
+  btn.addEventListener('click', () => {
+    const cal = loadCal(book.dataset.calOrigin || 'https://cal.com');
+    frame.hidden = false;
+    btn.disabled = true;
+    btn.setAttribute('aria-expanded', 'true');
+    cal('ui', {
+      theme: 'dark',
+      cssVarsPerTheme: { dark: { 'cal-brand': '#C9C4BA' } },
+      hideEventTypeDetails: false,
+      layout: 'month_view',
+    });
+    cal('inline', {
+      elementOrSelector: '#cbook-frame',
+      calLink: book.dataset.calLink,
+      layout: 'month_view',
+      config: { name: getName(), email: getEmail(), theme: 'dark' },
+    });
+    frame.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
 export function initContact({ reduced }: { reduced: boolean }) {
   const form = $<HTMLFormElement>('[data-contact-form]');
   if (!form) return;
@@ -207,6 +256,7 @@ export function initContact({ reduced }: { reduced: boolean }) {
   });
 
   activate(0, false, true);
+  initBooking(wrap, () => val('name'), () => val('email'));
 
   /* ── Absenden */
   const showSuccess = (viaMail: boolean) => {

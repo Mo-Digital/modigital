@@ -26,6 +26,8 @@ jobs:
           PUBLIC_FORM_ENDPOINT: ${{ vars.PUBLIC_FORM_ENDPOINT }}
           SITE_BASE: ${{ vars.SITE_BASE }}
           PUBLIC_FORM_KEY: ${{ vars.PUBLIC_FORM_KEY }}
+          PUBLIC_CAL_LINK: ${{ vars.PUBLIC_CAL_LINK }}
+          PUBLIC_CAL_ORIGIN: ${{ vars.PUBLIC_CAL_ORIGIN }}
   deploy:
     needs: build
     runs-on: ubuntu-latest
