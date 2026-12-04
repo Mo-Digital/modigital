@@ -1,6 +1,5 @@
 /**
  * Zentrale Inhalte & Einstellungen für mo-digital.net.
- * Alles, was mit `TODO` markiert ist, muss vor dem Livegang bestätigt werden.
  */
 
 export const site = {
@@ -9,21 +8,19 @@ export const site = {
   email: 'info@mo-digital.net',
   owner: 'Muhammed Emin Hakan',
   ownerShort: 'Mo',
-  /** TODO: Stadt/Region bestätigen (alte Seite: „[STADT/REGION]“). null = wird nicht angezeigt. */
-  region: null as string | null,
-  /** TODO: ladungsfähige Anschrift für Impressum & Datenschutz. */
-  address: null as string | null,
+  region: 'Heilbronn' as string | null,
+  regionLong: 'Heilbronn und Baden-Württemberg',
+  address: {
+    street: 'Bahnhofstraße 4',
+    zip: '74348',
+    city: 'Lauffen am Neckar',
+    state: 'Baden-Württemberg',
+    country: 'DE',
+  },
   social: [
-    // TODO: Handle „modgital“ bestätigen.
     { label: 'Instagram', handle: '@modgital', href: 'https://instagram.com/modgital' },
     { label: 'TikTok', handle: '@modgital', href: 'https://www.tiktok.com/@modgital' },
   ],
-  /**
-   * Ungeprüfte Zahlen & Testimonials der alten Seite.
-   * true  = als klar markierte Platzhalter anzeigen (Entwurf)
-   * false = Bereich „Ergebnisse“ komplett ausblenden, bis echte Inhalte vorliegen
-   */
-  showUnverified: true,
 };
 
 export const nav = [
@@ -47,7 +44,7 @@ export const services = [
     no: '02',
     title: 'Webdesign & Entwicklung',
     short: 'Web',
-    lead: 'Websites, die verkaufen – nicht nur gefallen.',
+    lead: 'Websites, die verkaufen.',
     body: 'Schnell, barrierearm, suchmaschinenfreundlich und so gebaut, dass sie Jahre hält. Vom ersten Entwurf bis zur laufenden Pflege.',
     items: ['UX & Design', 'Entwicklung', 'SEO-Grundlagen', 'Pflege & Betreuung'],
   },
@@ -63,7 +60,7 @@ export const services = [
     no: '04',
     title: 'Branding & Digitale Strategie',
     short: 'Brand',
-    lead: 'Erst die Richtung. Dann die Umsetzung.',
+    lead: 'Erst Richtung, dann Umsetzung.',
     body: 'Wer bist du, für wen – und warum du? Aus einer klaren Positionierung entstehen Markenbild, Tonalität und ein Fahrplan für alle Kanäle.',
     items: ['Positionierung', 'Markenidentität', 'Tonalität', 'Digitale Roadmap'],
   },
@@ -77,91 +74,57 @@ export const services = [
   },
 ];
 
-export const principles = [
-  { title: 'Direkter Draht', text: 'Du erreichst mich – nicht ein Postfach, nicht ein Ticketsystem.' },
-  { title: 'Ein fester Ansprechpartner', text: 'Über das ganze Projekt. Kein Übergeben, kein Neu-Erklären.' },
-  { title: 'Keine Agentur-Overheads', text: 'Dein Budget fließt in Ergebnisse, nicht in Strukturen.' },
-  { title: 'Transparentes Reporting', text: 'Regelmäßig, verständlich, ehrlich. Auch dann, wenn etwas nicht läuft.' },
-];
+export const principles = ['Direkter Draht', 'Ein Ansprechpartner', 'Keine Overheads', 'Klares Reporting'];
 
 export const steps = [
   {
     no: '01',
     title: 'Erstgespräch',
     meta: '15–30 Min · kostenlos',
-    text: 'Wir klären Ziele, Ausgangslage und ob wir zusammenpassen. Unverbindlich und ohne Verkaufsdruck.',
+    text: 'Ziele klären, Ausgangslage verstehen.',
   },
   {
     no: '02',
     title: 'Strategie',
     meta: 'Individueller Plan',
-    text: 'Ein Plan, zugeschnitten auf deine Ziele, dein Budget und deine Zielgruppe. Kein Paket von der Stange.',
+    text: 'Ein Plan für dein Ziel, dein Budget, deine Zielgruppe.',
   },
   {
     no: '03',
     title: 'Umsetzung & Reporting',
     meta: 'Laufend',
-    text: 'Ich setze um, messe und berichte regelmäßig. Ändern sich Ziele oder Markt, ändert sich der Plan.',
-  },
-];
-
-/** TODO: Alle Werte von der alten Seite – ungeprüft. Bitte bestätigen oder ersetzen. */
-export const stats = [
-  { value: 150, prefix: '+', suffix: ' %', label: 'Reichweite im Schnitt', verified: false },
-  { value: 20, prefix: '', suffix: '+', label: 'Betreute Kanäle', verified: false },
-  { value: 24, prefix: '', suffix: ' h', label: 'Durchschnittliche Antwortzeit', verified: false },
-];
-
-/** TODO: Testimonials der alten Seite – Echtheit & Freigabe der Personen bestätigen. */
-export const testimonials = [
-  {
-    quote: 'Endlich jemand, der wirklich versteht, was mein Business braucht – und es einfach umsetzt.',
-    name: 'Lukas Bergmann',
-    role: '',
-    verified: false,
-  },
-  {
-    quote: 'Schnelle Antworten, klare Kommunikation, sichtbare Ergebnisse. Genau das, was ich gesucht habe.',
-    name: 'Aryan Singh',
-    role: '',
-    verified: false,
-  },
-  {
-    quote: 'Kein Agentur-Blabla, sondern ein Mensch, der sich wirklich kümmert.',
-    name: 'Jessica Miller',
-    role: '',
-    verified: false,
+    text: 'Umsetzen, messen, nachschärfen.',
   },
 ];
 
 const onSite = site.region
-  ? `Auf Wunsch treffen wir uns auch persönlich in ${site.region}.`
+  ? `Im Raum ${site.region} treffen wir uns gern persönlich.`
   : 'Auf Wunsch treffen wir uns auch persönlich.';
 
 export const faqs = [
   {
     q: 'Wie läuft die Zusammenarbeit ab?',
-    a: 'In drei Schritten: kostenloses Erstgespräch, individuelle Strategie, dann laufende Umsetzung mit regelmäßigem Reporting. Du weißt jederzeit, woran ich arbeite und was es bringt.',
+    a: 'Erstgespräch, Strategie, Umsetzung – mit regelmäßigem Reporting. Du weißt immer, woran ich arbeite.',
   },
   {
     q: 'Was kostet das?',
-    a: 'Das hängt vom Umfang ab – eine einzelne Leistung oder die komplette Betreuung. Nach dem Erstgespräch bekommst du ein konkretes, unverbindliches Angebot. Ohne versteckte Posten.',
+    a: 'Je nach Umfang. Nach dem Erstgespräch bekommst du ein konkretes, unverbindliches Angebot.',
   },
   {
     q: 'Für welche Branchen arbeitest du?',
-    a: 'Vor allem für Selbstständige, Dienstleister und kleine Unternehmen. Die Branche ist zweitrangig. Entscheidend sind klare Ziele und dass die Zusammenarbeit passt.',
+    a: 'Vor allem für Selbstständige, Dienstleister und kleine Unternehmen. Entscheidend sind klare Ziele, nicht die Branche.',
   },
   {
     q: 'Wann sehe ich erste Ergebnisse?',
-    a: 'Erste sichtbare Effekte oft nach wenigen Wochen. Spürbare Ergebnisse wie mehr Anfragen in der Regel nach zwei bis drei Monaten kontinuierlicher Arbeit.',
+    a: 'Erste Effekte oft nach wenigen Wochen, spürbar mehr Anfragen meist nach zwei bis drei Monaten.',
   },
   {
     q: 'Arbeitest du remote oder vor Ort?',
-    a: `Standardmäßig remote – per Videocall, E-Mail oder Telefon. ${onSite}`,
+    a: `Meist remote. ${onSite}`,
   },
   {
     q: 'Kann ich auch nur eine Leistung buchen?',
-    a: 'Ja. Jede Leistung ist einzeln buchbar oder kombinierbar. Wir starten dort, wo der größte Hebel liegt.',
+    a: 'Ja. Jede Leistung ist einzeln buchbar – wir starten dort, wo der größte Hebel liegt.',
   },
 ];
 

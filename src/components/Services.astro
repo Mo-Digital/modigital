@@ -44,7 +44,6 @@ import { services } from '../content/site';
               <div class="service-panel-inner">
                 <div class="service-body">
                   <p class="t-h3 max-w-[22ch]">{s.lead}</p>
-                  <p class="mt-5 max-w-[48ch] text-silver">{s.body}</p>
                   <ul class="service-items">
                     {s.items.map((it) => (
                       <li class="t-label flex items-center gap-3">
@@ -196,9 +195,7 @@ import { services } from '../content/site';
       display: grid;
       grid-template-columns: 1.3fr 1fr;
       gap: 1rem 4rem;
-    }
-    .service-body > :first-child {
-      grid-column: 1 / -1;
+      align-items: start;
     }
   }
   .service-panel[data-open] .service-body {
@@ -213,8 +210,7 @@ import { services } from '../content/site';
   }
   @media (min-width: 768px) {
     .service-items {
-      margin-top: 1.25rem;
-      align-self: end;
+      margin-top: 0.4rem;
     }
   }
 </style>

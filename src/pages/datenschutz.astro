@@ -9,15 +9,12 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
   description="Datenschutzerklärung von MO DIGITAL: welche Daten verarbeitet werden, wofür und welche Rechte du hast."
   heading="Datenschutz"
 >
-  <p>
-    <span class="todo">Entwurf – vor Veröffentlichung rechtlich prüfen lassen und an Hosting & Formularversand anpassen.</span>
-  </p>
-
   <h2>1. Verantwortlicher</h2>
   <p>
     {site.owner}<br />
     MO DIGITAL<br />
-    {site.address ? <Fragment set:html={site.address.replace(/\n/g, '<br />')} /> : <span class="todo">Platzhalter: ladungsfähige Anschrift folgt</span>}<br />
+    {site.address.street}<br />
+    {site.address.zip} {site.address.city}<br />
     E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a>
   </p>
 
@@ -36,7 +33,15 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
     Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren und stabilen Betrieb).
   </p>
   <p>
-    Hosting-Anbieter: <span class="todo">Platzhalter: Anbieter, Sitz und Speicherdauer der Logfiles eintragen</span>
+    Diese Website wird über GitHub Pages bereitgestellt, einen Dienst der GitHub Inc., 88 Colin P. Kelly Jr. Street,
+    San Francisco, CA 94107, USA. Dabei werden die genannten Zugriffsdaten auf Servern von GitHub verarbeitet. Details:
+    <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener" target="_blank">Datenschutzerklärung von GitHub</a>.
+  </p>
+  <h3>Datenübermittlung in die USA</h3>
+  <p>
+    Die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission zum EU-U.S. Data Privacy
+    Framework, soweit der Anbieter zertifiziert ist, sowie ergänzend auf die EU-Standardvertragsklauseln
+    (Art. 45, 46 DSGVO).
   </p>
 
   <h2>4. Kontaktformular und E-Mail</h2>
@@ -50,7 +55,8 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
   {
     endpoint ? (
       <p>
-        Das Formular wird an folgende Schnittstelle übertragen: <span class="todo">Platzhalter: Dienst/Server benennen</span>
+        Die Formulardaten werden verschlüsselt an einen von mir beauftragten Server übertragen und ausschließlich zur
+        Bearbeitung deiner Anfrage genutzt.
       </p>
     ) : (
       <p>
@@ -77,7 +83,8 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
     Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der
     Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21). Eine erteilte Einwilligung kannst
     du jederzeit mit Wirkung für die Zukunft widerrufen. Außerdem hast du das Recht, dich bei einer
-    Datenschutz-Aufsichtsbehörde zu beschweren. Eine formlose E-Mail an
+    Datenschutz-Aufsichtsbehörde zu beschweren, zum Beispiel beim Landesbeauftragten für den Datenschutz und die
+    Informationsfreiheit Baden-Württemberg. Eine formlose E-Mail an
     <a href={`mailto:${site.email}`}>{site.email}</a> genügt.
   </p>
 

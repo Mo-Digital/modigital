@@ -7,7 +7,7 @@ const views = [
   { name: 'desktop', width: 1440, height: 900 },
   { name: 'mobile', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 ];
-const sections = ['.hero', '.manifesto', '#leistungen', '#haltung', '#ablauf', '#ergebnisse', '#faq', '#kontakt', 'footer'];
+const sections = ['.hero', '.grid-section', '#leistungen', '#haltung', '#ablauf', '#faq', '#kontakt', 'footer'];
 await mkdir('screenshots', { recursive: true });
 const browser = await chromium.launch();
 for (const v of views) {

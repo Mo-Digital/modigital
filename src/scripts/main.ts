@@ -5,9 +5,10 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import Lenis from 'lenis';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger, SplitText, MotionPathPlugin);
 
 const root = document.documentElement;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -199,16 +200,70 @@ function hideSymbol(svg: SVGSVGElement) {
   return s;
 }
 
-/** Hero: linker Strich → Diagonalen → rechter Strich steigt → Kreis setzt */
+/**
+ * Weg des Kreises über das M (Versatz zur Ruheposition, Einheiten des viewBox 0 0 102 102).
+ * Der Kreis liegt dabei immer um seinen Radius über der Kante des Original-Pfads.
+ */
+const DOT = {
+  onStem: { x: 0, y: 12 }, // auf dem linken Strich
+  path: {
+    down: [
+      { x: 0, y: 12 },
+      { x: 9.5, y: 13 },
+      { x: 11.8, y: 14.3 },
+      { x: 28.9, y: 33.5 }, // im Tal
+    ],
+    up: [
+      { x: 28.9, y: 33.5 },
+      { x: 48.6, y: -9.6 },
+      { x: 55.3, y: -13.4 },
+      { x: 61.5, y: -13.5 }, // auf dem höheren rechten Strich – das Ziel
+    ],
+    home: [
+      { x: 61.5, y: -13.5 },
+      { x: 30, y: -24 },
+      { x: 0, y: 0 },
+    ],
+  },
+};
+
+/** Der Kreis springt, rollt ins Tal, fliegt das M hinauf – und kehrt als Idee an seinen Platz zurück. */
+function dotJourney(dot: SVGPathElement) {
+  return gsap
+    .timeline()
+    .set(dot, { x: 0, y: -46, scale: 1, opacity: 1, transformOrigin: '50% 50%' })
+    .to(dot, { y: DOT.onStem.y, duration: 0.42, ease: 'power2.in' })
+    .to(dot, { scaleY: 0.78, scaleX: 1.16, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.out' })
+    .to(dot, { y: -10, duration: 0.3, ease: 'power2.out' })
+    .to(dot, { y: DOT.onStem.y, duration: 0.28, ease: 'power2.in' })
+    .to(dot, { scaleY: 0.85, scaleX: 1.1, duration: 0.07, yoyo: true, repeat: 1 })
+    .to(dot, { motionPath: { path: DOT.path.down, curviness: 0.6 }, duration: 0.5, ease: 'power2.in' })
+    .to(dot, { motionPath: { path: DOT.path.up, curviness: 0.7 }, duration: 0.62, ease: 'power3.out' })
+    .to(dot, { scale: 1.2, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.out' }, '+=0.05')
+    .to(dot, { motionPath: { path: DOT.path.home, curviness: 1.3 }, duration: 0.8, ease: 'power2.inOut' }, '+=0.15');
+}
+
+/** Hero: linker Strich → Diagonalen → rechter Strich steigt → der Kreis springt und steigt auf */
 function introSymbol(svg: SVGSVGElement, delay = 0) {
   const s = hideSymbol(svg);
+  gsap.set(s.dot, { scale: 1, opacity: 0 });
   gsap.set(svg, { visibility: 'visible' });
-  return gsap
+  const tl = gsap
     .timeline({ delay })
-    .to(s.left, { scaleY: 1, duration: 0.75, ease: 'power3.inOut' })
-    .to(s.v, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut' }, '-=0.15')
-    .to(s.right, { scaleY: 1, duration: 1.05, ease: 'expo.out' }, '-=0.12')
-    .to(s.dot, { scale: 1, duration: 0.9, ease: 'back.out(2.6)' }, '-=0.35');
+    .to(s.left, { scaleY: 1, duration: 0.6, ease: 'power3.inOut' })
+    .to(s.v, { strokeDashoffset: 0, duration: 0.7, ease: 'power2.inOut' }, '-=0.12')
+    .to(s.right, { scaleY: 1, duration: 0.9, ease: 'expo.out' }, '-=0.1')
+    .add(dotJourney(s.dot), '-=0.45');
+
+  // Bei Hover erneut: der Kreis nimmt noch einmal Anlauf
+  if (finePointer) {
+    let again: gsap.core.Timeline | null = null;
+    svg.closest('[data-hero-symbol]')?.addEventListener('pointerenter', () => {
+      if (tl.isActive() || again?.isActive()) return;
+      again = dotJourney(s.dot);
+    });
+  }
+  return tl;
 }
 
 /* ───────────────────────── Text-Reveals */
@@ -287,14 +342,42 @@ function initReveals() {
   $$('[data-rise]').forEach((el) => {
     gsap.fromTo(
       el,
-      { yPercent: 18 },
+      { yPercent: el.dataset.rise === 'tile' ? 14 : 18 },
       {
-        yPercent: -14,
+        yPercent: el.dataset.rise === 'tile' ? -10 : -14,
         ease: 'none',
         scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true },
       },
     );
   });
+
+  // Kachel-Raster: Kacheln steigen ein, Striche wachsen, der Kreis springt
+  const tiles = $$('[data-tile]');
+  if (tiles.length)
+    gsap.from(tiles, {
+      clipPath: 'inset(100% 0 0 0)',
+      duration: 1.3,
+      stagger: 0.1,
+      ease: 'expo.inOut',
+      scrollTrigger: { trigger: tiles[0], start: 'top 85%', once: true },
+    });
+  const bars = $$('[data-bar]');
+  if (bars.length)
+    gsap.from(bars, {
+      scaleY: 0,
+      duration: 1.4,
+      stagger: 0.25,
+      ease: 'expo.out',
+      scrollTrigger: { trigger: bars[0], start: 'top 92%', once: true },
+    });
+  const bigDot = $('[data-big-dot]');
+  if (bigDot)
+    gsap
+      .timeline({ scrollTrigger: { trigger: bigDot, start: 'top 85%', once: true }, delay: 0.5 })
+      .from(bigDot, { y: '-140%', scale: 0.6, duration: 0.55, ease: 'power2.in' })
+      .to(bigDot, { scaleY: 0.82, scaleX: 1.12, duration: 0.09, yoyo: true, repeat: 1 })
+      .to(bigDot, { y: '-38%', duration: 0.32, ease: 'power2.out' })
+      .to(bigDot, { y: 0, duration: 0.3, ease: 'bounce.out' });
 
   // Leistungen: Zeilen steigen gestaffelt ein
   const services = $$('[data-service]');
@@ -363,10 +446,12 @@ function initProcess() {
         onUpdate: (st) => setActive(st.progress < 0.3 ? 0 : st.progress < 0.64 ? 1 : 2),
       },
     })
-    .to(s.dot, { scale: 1, duration: 0.18, ease: 'back.out(2)' })
-    .to(s.left, { scaleY: 1, duration: 0.14, ease: 'none' }, 0.22)
-    .to(s.v, { strokeDashoffset: 0, duration: 0.26, ease: 'none' }, 0.34)
-    .to(s.right, { scaleY: 1, duration: 0.3, ease: 'power1.out' }, 0.64);
+    .to(s.dot, { scale: 1, duration: 0.14, ease: 'back.out(2)' })
+    .to(s.left, { scaleY: 1, duration: 0.14, ease: 'none' }, 0.16)
+    .to(s.dot, { motionPath: { path: DOT.path.down, curviness: 0.6 }, duration: 0.3, ease: 'power1.in' }, 0.3)
+    .to(s.v, { strokeDashoffset: 0, duration: 0.28, ease: 'none' }, 0.3)
+    .to(s.right, { scaleY: 1, duration: 0.3, ease: 'power1.out' }, 0.62)
+    .to(s.dot, { motionPath: { path: DOT.path.up, curviness: 0.7 }, duration: 0.3, ease: 'power1.out' }, 0.64);
   setActive(0);
 }
 

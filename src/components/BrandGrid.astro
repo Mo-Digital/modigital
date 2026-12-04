@@ -1,0 +1,203 @@
+---
+/**
+ * Kachel-Raster: Die Marke erklärt sich über Geometrie statt Text.
+ * Alle Formen stammen aus dem Original-Symbol (M-Pfad, Kreis, Strichverhältnis 2 : 3).
+ */
+import { symbol } from '../lib/brand';
+---
+
+<section class="grid-section relative pb-[var(--section-y)]" data-theme="dark" aria-labelledby="grid-title">
+  <div class="wrap">
+    <h2 id="grid-title" class="sr-only">Wofür MO DIGITAL steht</h2>
+    <div class="bento">
+      <!-- A: angeschnittenes M, steigt beim Scrollen -->
+      <div class="tile tile-m" data-tile>
+        <svg class="tile-m-svg" viewBox="0 0 102 102" aria-hidden="true" focusable="false" data-rise="tile">
+          <path d={symbol.m} fill="#c9c4ba"></path>
+        </svg>
+        <p class="t-label tile-label">Vom Ist zum Ziel</p>
+        <p class="t-h2 tile-m-text">Ein M,<br />das steigt.</p>
+      </div>
+
+      <!-- B: der Kreis – die Idee -->
+      <div class="tile tile-dot" data-theme="light" data-tile>
+        <span class="big-dot" aria-hidden="true" data-big-dot></span>
+        <p class="t-label tile-label">Die Idee</p>
+        <p class="tile-claim">Insight vor<br />Umsetzung.</p>
+      </div>
+
+      <!-- C: Disziplinen -->
+      <div class="tile tile-words" data-tile>
+        <p class="t-label tile-label">Disziplinen</p>
+        <ul class="words" aria-label="Disziplinen">
+          <li>Social</li>
+          <li>Web</li>
+          <li>Marketing</li>
+          <li>Brand</li>
+        </ul>
+      </div>
+
+      <!-- D: Ist / Ziel – die beiden Striche des M (2 : 3) -->
+      <div class="tile tile-bars" data-tile>
+        <p class="t-label tile-label">Wachstum</p>
+        <div class="bars" aria-hidden="true">
+          <div class="bar-col">
+            <span class="bar bar--ist" data-bar></span>
+            <span class="t-label">Ist</span>
+          </div>
+          <div class="bar-col">
+            <span class="bar bar--ziel" data-bar></span>
+            <span class="t-label">Ziel</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bento {
+    display: grid;
+    gap: clamp(0.5rem, 0.9vw, 1rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .tile {
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+    padding: clamp(1.1rem, 2vw, 2rem);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .tile-label {
+    position: relative;
+    z-index: 1;
+  }
+  .tile-m {
+    grid-column: 1 / -1;
+    background: var(--color-graphite);
+    aspect-ratio: 4 / 5;
+    justify-content: flex-start;
+    gap: 1.5rem;
+  }
+  /* Ausschnitt: Diagonale + höherer rechter Strich, steigt von unten rechts ins Bild */
+  .tile-m-svg {
+    position: absolute;
+    width: 150%;
+    aspect-ratio: 1;
+    right: -46%;
+    bottom: -44%;
+  }
+  .tile-m-text {
+    position: relative;
+    z-index: 1;
+    color: var(--color-bone);
+  }
+  .tile-dot {
+    aspect-ratio: 1;
+    justify-content: space-between;
+  }
+  .big-dot {
+    position: absolute;
+    width: 46%;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background: var(--color-charcoal);
+    left: 27%;
+    top: 18%;
+  }
+  .tile-claim {
+    position: relative;
+    margin-top: auto;
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    font-size: clamp(1rem, 1.6vw, 1.6rem);
+  }
+  .tile-words {
+    aspect-ratio: 1;
+    background: var(--color-silver);
+    color: var(--color-charcoal);
+    justify-content: space-between;
+  }
+  .words {
+    font-stretch: 75%;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    line-height: 0.92;
+    font-size: clamp(1.5rem, 2.3vw, 3rem);
+  }
+  .tile-bars {
+    grid-column: 1 / -1;
+    min-height: 15rem;
+    background: var(--color-charcoal);
+    box-shadow: inset 0 0 0 1px var(--color-graphite);
+    justify-content: space-between;
+    color: var(--color-silver);
+  }
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(1rem, 2.5vw, 2.5rem);
+    height: 11rem;
+    margin-top: 2rem;
+  }
+  .bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.8rem;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .bar {
+    display: block;
+    width: clamp(2.2rem, 3.6vw, 3.6rem);
+    background: var(--color-bone);
+    transform-origin: 50% 100%;
+  }
+  /* Verhältnis aus dem Logo: rechter Strich ein Drittel höher */
+  .bar--ist {
+    height: 66.6%;
+    background: var(--color-silver);
+  }
+  .bar--ziel {
+    height: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .bento {
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: auto auto;
+    }
+    .tile-m {
+      grid-column: 1 / 8;
+      grid-row: 1 / 3;
+      aspect-ratio: auto;
+      min-height: min(52vw, 46rem);
+    }
+    .tile-m-svg {
+      width: 110%;
+      right: -30%;
+      bottom: -36%;
+    }
+    .tile-dot {
+      grid-column: 8 / 11;
+    }
+    .tile-words {
+      grid-column: 11 / 13;
+      aspect-ratio: auto;
+    }
+    .tile-bars {
+      grid-column: 8 / 13;
+    }
+    .bars {
+      height: 100%;
+      min-height: 9rem;
+      margin-top: 1.5rem;
+    }
+  }
+</style>

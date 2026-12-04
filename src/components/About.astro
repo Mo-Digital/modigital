@@ -46,13 +46,8 @@ const portrait = Object.values(found)[0]?.default;
       </figure>
 
       <div class="md:col-span-7 md:col-start-6 lg:col-span-7 lg:col-start-6">
-        <p class="t-lead max-w-[30ch]" data-split>
-          Ich bin Mo. Ich habe mich bewusst gegen die klassische Agentur entschieden – für Nähe, Tempo und Verantwortung.
-        </p>
-        <p class="mt-8 max-w-[52ch] text-graphite" data-fade>
-          Keine Warteschleifen, keine wechselnden Junior-Teams, kein Ticketsystem. Von der ersten Idee bis zum
-          laufenden Reporting sprichst du mit mir. Für Selbstständige und Unternehmen, die online sichtbar werden und
-          planbar neue Kundinnen und Kunden gewinnen wollen.
+        <p class="t-lead max-w-[26ch]" data-split>
+          Ich bin Mo. Von der ersten Idee bis zum Reporting sprichst du nur mit mir.
         </p>
 
         <ol class="principles mt-14 md:mt-20">
@@ -60,10 +55,7 @@ const portrait = Object.values(found)[0]?.default;
             principles.map((p, i) => (
               <li class="principle" data-fade>
                 <span class="t-label principle-no">{String(i + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3 class="principle-title">{p.title}</h3>
-                  <p class="mt-2 text-graphite">{p.text}</p>
-                </div>
+                <h3 class="principle-title">{p}</h3>
               </li>
             ))
           }
@@ -132,7 +124,7 @@ const portrait = Object.values(found)[0]?.default;
     font-stretch: 125%;
     font-weight: 800;
     letter-spacing: -0.02em;
-    font-size: clamp(1.15rem, 1.5vw, 1.45rem);
+    font-size: clamp(1.3rem, 2.2vw, 2.3rem);
     line-height: 1.15;
   }
 </style>

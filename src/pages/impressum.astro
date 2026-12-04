@@ -8,7 +8,8 @@ import { site } from '../content/site';
   <p>
     {site.owner}<br />
     MO DIGITAL<br />
-    {site.address ? <Fragment set:html={site.address.replace(/\n/g, '<br />')} /> : <span class="todo">Platzhalter: ladungsfähige Anschrift folgt</span>}
+    {site.address.street}<br />
+    {site.address.zip} {site.address.city}
   </p>
 
   <h2>Kontakt</h2>
@@ -20,7 +21,8 @@ import { site } from '../content/site';
   <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
   <p>
     {site.owner}<br />
-    {site.address ? <Fragment set:html={site.address.replace(/\n/g, '<br />')} /> : <span class="todo">Platzhalter: Anschrift wie oben</span>}
+    {site.address.street}<br />
+    {site.address.zip} {site.address.city}
   </p>
 
   <h2>Verbraucherstreitbeilegung</h2>

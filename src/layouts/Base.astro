@@ -27,8 +27,19 @@ const ld = {
   description:
     'Digitalagentur für Social Media Management, Webdesign & Entwicklung, Digital Marketing sowie Branding & digitale Strategie – persönlich betreut.',
   founder: { '@type': 'Person', name: site.owner },
-  areaServed: site.region ? [site.region, 'DE'] : 'DE',
-  ...(site.address ? { address: site.address } : {}),
+  areaServed: [
+    { '@type': 'City', name: 'Heilbronn' },
+    { '@type': 'State', name: 'Baden-Württemberg' },
+    { '@type': 'Country', name: 'Deutschland' },
+  ],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    postalCode: site.address.zip,
+    addressLocality: site.address.city,
+    addressRegion: site.address.state,
+    addressCountry: site.address.country,
+  },
   knowsLanguage: 'de',
   sameAs: site.social.map((s) => s.href),
   makesOffer: [
