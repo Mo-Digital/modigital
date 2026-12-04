@@ -163,31 +163,23 @@ import { services } from '../content/site';
   [aria-expanded='true'] .service-no {
     color: var(--color-bone);
   }
+  /* Höhe wird per JS (GSAP) weich animiert; ohne JS sind alle Panels offen */
   .service-panel {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 0.8s var(--ease-ascent);
-  }
-  .service-panel[data-open] {
-    grid-template-rows: 1fr;
-  }
-  .service-panel-inner {
     overflow: hidden;
-    min-height: 0;
-    visibility: hidden;
-    transition: visibility 0s 0.8s;
   }
-  .service-panel[data-open] .service-panel-inner {
-    visibility: visible;
-    transition: none;
+  :global(.js) .service-panel:not([data-open]) {
+    height: 0;
+    visibility: hidden;
   }
   .service-body {
     padding: 0 0 clamp(2rem, 4vw, 3.5rem) calc(3.2rem + 1rem);
+  }
+  :global(.js) .service-body {
     opacity: 0;
-    transform: translateY(1.5rem);
+    transform: translateY(1rem);
     transition:
-      opacity 0.5s,
-      transform 0.8s var(--ease-ascent);
+      opacity 0.35s,
+      transform 0.6s var(--ease-ascent);
   }
   @media (min-width: 768px) {
     .service-body {
@@ -198,10 +190,10 @@ import { services } from '../content/site';
       align-items: start;
     }
   }
-  .service-panel[data-open] .service-body {
+  :global(.js) .service-panel[data-open] .service-body {
     opacity: 1;
     transform: none;
-    transition-delay: 0.12s;
+    transition-delay: 0.08s;
   }
   .service-items {
     margin-top: 1.75rem;

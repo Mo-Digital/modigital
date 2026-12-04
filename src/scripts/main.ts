@@ -5,7 +5,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import { DOT, dotJourney, hideSymbol } from './ascent';
+import { DOT, dotJourney, parts, riseIn } from './ascent';
 import { initContact } from './contact';
 import { initFocus, initGrowth } from './tiles';
 import Lenis from 'lenis';
@@ -109,32 +109,63 @@ function initMenu() {
 /* ───────────────────────── Leistungen: Akkordeon (eins offen) */
 function initServices() {
   const btns = $$<HTMLButtonElement>('[data-service-btn]');
-  const setOpen = (b: HTMLButtonElement, open: boolean) => {
-    b.setAttribute('aria-expanded', String(open));
-    const panel = document.getElementById(b.getAttribute('aria-controls')!);
-    panel?.toggleAttribute('data-open', open);
-  };
+  const panelOf = (b: HTMLButtonElement) => document.getElementById(b.getAttribute('aria-controls')!)!;
   let refresh: number | undefined;
+
+  const setOpen = (b: HTMLButtonElement, open: boolean) => {
+    if ((b.getAttribute('aria-expanded') === 'true') === open) return;
+    b.setAttribute('aria-expanded', String(open));
+    const panel = panelOf(b);
+    if (reduced) {
+      panel.toggleAttribute('data-open', open);
+      gsap.set(panel, { clearProps: 'height,visibility' });
+      return;
+    }
+    gsap.killTweensOf(panel);
+    if (open) {
+      panel.setAttribute('data-open', '');
+      gsap.fromTo(
+        panel,
+        { height: panel.offsetHeight, visibility: 'visible' },
+        { height: 'auto', duration: 0.6, ease: 'power3.out', clearProps: 'height' },
+      );
+    } else {
+      gsap.fromTo(
+        panel,
+        { height: panel.offsetHeight },
+        {
+          height: 0,
+          duration: 0.5,
+          ease: 'power3.inOut',
+          onComplete: () => {
+            panel.removeAttribute('data-open');
+            gsap.set(panel, { clearProps: 'height,visibility' });
+          },
+        },
+      );
+    }
+  };
   const only = (b: HTMLButtonElement, open = true) => {
     btns.forEach((o) => o !== b && setOpen(o, false));
     setOpen(b, open);
+    // Positionen erst neu berechnen, wenn Ruhe eingekehrt ist (kein Ruckeln während der Bewegung)
     window.clearTimeout(refresh);
-    refresh = window.setTimeout(() => ScrollTrigger.refresh(), 850);
+    refresh = window.setTimeout(() => ScrollTrigger.refresh(), 1200);
   };
   btns.forEach((b) => b.addEventListener('click', () => only(b, b.getAttribute('aria-expanded') !== 'true')));
 
-  // Maus: die Disziplin unter dem Zeiger klappt auf, alle anderen zu.
-  // Nur echte Mausbewegung zählt (pointermove) – verschiebt sich das Layout unter dem stehenden Zeiger, passiert nichts.
+  // Maus: die Disziplin unter dem Zeiger klappt sofort auf, alle anderen zu.
+  // Nur echte Mausbewegung zählt – verschiebt sich das Layout unter dem stehenden Zeiger, passiert nichts.
   if (finePointer) {
     let timer: number | undefined;
     btns.forEach((b) => {
-      const item = b.closest<HTMLElement>('[data-service]')!;
-      item.addEventListener('pointermove', () => {
-        if (b.getAttribute('aria-expanded') === 'true') return window.clearTimeout(timer);
+      const head = b;
+      head.addEventListener('pointermove', () => {
         window.clearTimeout(timer);
-        timer = window.setTimeout(() => only(b), 140);
+        if (b.getAttribute('aria-expanded') === 'true') return;
+        timer = window.setTimeout(() => only(b), 60);
       });
-      item.addEventListener('pointerleave', () => window.clearTimeout(timer));
+      head.addEventListener('pointerleave', () => window.clearTimeout(timer));
     });
   }
 }
@@ -178,22 +209,14 @@ function initMagnetic() {
 
 /** Hero: linker Strich → Diagonalen → rechter Strich steigt → der Kreis springt und steigt auf */
 function introSymbol(svg: SVGSVGElement, delay = 0) {
-  const s = hideSymbol(svg);
-  gsap.set(s.dot, { scale: 1, opacity: 0 });
-  gsap.set(svg, { visibility: 'visible' });
-  const tl = gsap
-    .timeline({ delay })
-    .to(s.left, { scaleY: 1, duration: 0.6, ease: 'power3.inOut' })
-    .to(s.v, { strokeDashoffset: 0, duration: 0.7, ease: 'power2.inOut' }, '-=0.12')
-    .to(s.right, { scaleY: 1, duration: 0.9, ease: 'expo.out' }, '-=0.1')
-    .add(dotJourney(s.dot), '-=0.45');
-
+  const tl = riseIn(svg, delay);
   // Bei Hover erneut: der Kreis nimmt noch einmal Anlauf
   if (finePointer) {
+    const dot = parts(svg).dot;
     let again: gsap.core.Timeline | null = null;
     svg.closest('[data-hero-symbol]')?.addEventListener('pointerenter', () => {
       if (tl.isActive() || again?.isActive()) return;
-      again = dotJourney(s.dot);
+      again = dotJourney(dot);
     });
   }
   return tl;
@@ -368,7 +391,7 @@ function initProcess() {
     return;
   }
   const dot = svg.querySelector<SVGPathElement>('[data-seg="dot"]')!;
-  const fill = svg.querySelector<SVGRectElement>('[data-seg="fill"]')!;
+  const fill = svg.querySelector<SVGRectElement>('[data-seg="clip"]')!;
   // Die beleuchtete Fläche endet immer genau unter dem Kreis (Mittelpunkt Ruhelage: x 20.25).
   gsap.set(dot, { x: 0, y: 0, scale: 0, transformOrigin: '50% 50%' });
   gsap.set(fill, { attr: { width: 0 } });

@@ -6,21 +6,13 @@ gsap.registerPlugin(MotionPathPlugin);
 
 const $ = <T extends Element = HTMLElement>(s: string, c: ParentNode = document) => c.querySelector<T>(s);
 
-/* ───────────────────────── Logo-Symbol: Segmente */
-export function segs(svg: SVGSVGElement) {
+/* ───────────────────────── Logo-Symbol: Teile */
+export function parts(svg: SVGSVGElement) {
   return {
-    left: $('[data-seg="left"]', svg) as unknown as SVGRectElement,
-    v: $('[data-seg="v"]', svg) as unknown as SVGPathElement,
-    right: $('[data-seg="right"]', svg) as unknown as SVGRectElement,
+    clip: $('[data-seg="clip"]', svg) as unknown as SVGRectElement,
+    m: $('[data-seg="m"]', svg) as unknown as SVGPathElement,
     dot: $('[data-seg="dot"]', svg) as unknown as SVGPathElement,
   };
-}
-export function hideSymbol(svg: SVGSVGElement) {
-  const s = segs(svg);
-  gsap.set([s.left, s.right], { scaleY: 0, transformOrigin: '50% 100%' });
-  gsap.set(s.v, { strokeDasharray: 1, strokeDashoffset: 1 });
-  gsap.set(s.dot, { scale: 0, transformOrigin: '50% 50%' });
-  return s;
 }
 
 /**
@@ -50,18 +42,29 @@ export const DOT = {
   },
 };
 
-/** Der Kreis springt, rollt ins Tal, fliegt das M hinauf – und kehrt als Idee an seinen Platz zurück. */
+/**
+ * Der Kreis fällt, federt aus, gleitet ins Tal und fliegt in einem Zug das M hinauf –
+ * dann kehrt er als Idee an seinen Platz zurück. Eine durchgehende Bewegung ohne Stopps.
+ */
 export function dotJourney(dot: SVGPathElement) {
+  const climb = [...DOT.path.down, ...DOT.path.up.slice(1)];
   return gsap
     .timeline()
-    .set(dot, { x: 0, y: -46, scale: 1, opacity: 1, transformOrigin: '50% 50%' })
-    .to(dot, { y: DOT.onStem.y, duration: 0.42, ease: 'power2.in' })
-    .to(dot, { scaleY: 0.78, scaleX: 1.16, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.out' })
-    .to(dot, { y: -10, duration: 0.3, ease: 'power2.out' })
-    .to(dot, { y: DOT.onStem.y, duration: 0.28, ease: 'power2.in' })
-    .to(dot, { scaleY: 0.85, scaleX: 1.1, duration: 0.07, yoyo: true, repeat: 1 })
-    .to(dot, { motionPath: { path: DOT.path.down, curviness: 0.6 }, duration: 0.5, ease: 'power2.in' })
-    .to(dot, { motionPath: { path: DOT.path.up, curviness: 0.7 }, duration: 0.62, ease: 'power3.out' })
-    .to(dot, { scale: 1.2, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.out' }, '+=0.05')
-    .to(dot, { motionPath: { path: DOT.path.home, curviness: 1.3 }, duration: 0.8, ease: 'power2.inOut' }, '+=0.15');
+    .set(dot, { x: 0, y: -40, scale: 1, opacity: 0, transformOrigin: '50% 50%' })
+    .to(dot, { opacity: 1, duration: 0.2, ease: 'none' })
+    .to(dot, { y: DOT.onStem.y, duration: 0.75, ease: 'bounce.out' }, '<')
+    .to(dot, { motionPath: { path: climb, curviness: 0.9 }, duration: 1.3, ease: 'power1.inOut' })
+    .to(dot, { motionPath: { path: DOT.path.home, curviness: 1.25 }, duration: 0.95, ease: 'sine.inOut' });
+}
+
+/** Ganzes Intro: das M steigt von unten auf, dann die Reise des Kreises. */
+export function riseIn(svg: SVGSVGElement, delay = 0) {
+  const p = parts(svg);
+  gsap.set(p.clip, { attr: { y: 88.5, height: 0 } });
+  gsap.set(p.dot, { opacity: 0 });
+  gsap.set(svg, { visibility: 'visible' });
+  return gsap
+    .timeline({ delay })
+    .to(p.clip, { attr: { y: 13.5, height: 75 }, duration: 1.1, ease: 'expo.out' })
+    .add(dotJourney(p.dot), 0.35);
 }

@@ -6,7 +6,7 @@
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { dotJourney, hideSymbol } from './ascent';
+import { riseIn } from './ascent';
 
 gsap.registerPlugin(SplitText, ScrollTrigger);
 
@@ -277,11 +277,12 @@ export function initContact({ reduced, scrollTo }: { reduced: boolean; scrollTo:
       form.hidden = true;
       success.hidden = false;
       success.focus({ preventScroll: true });
-      scrollTo(success, 120);
+      // Ganze Überschrift sichtbar lassen – nichts wird unter der Kopfzeile abgeschnitten
+      const heading = document.getElementById('kontakt-title');
+      const target = heading && success.getBoundingClientRect().top - heading.getBoundingClientRect().top < window.innerHeight * 0.55 ? heading : success;
+      scrollTo(target, 120);
       if (reduced) return;
       const svg = $<SVGSVGElement>('svg', success)!;
-      const s = hideSymbol(svg);
-      gsap.set(s.dot, { scale: 1, opacity: 0 });
       const title = $('[data-success-title]', success)!;
       const split = SplitText.create(title, { type: 'chars', mask: 'chars', aria: 'none' });
       gsap
@@ -294,10 +295,7 @@ export function initContact({ reduced, scrollTo }: { reduced: boolean; scrollTo:
           ease: 'expo.out',
         })
         .from(split.chars, { yPercent: 110, duration: 0.9, stagger: 0.03, ease: 'expo.out' }, 0.05)
-        .to(s.left, { scaleY: 1, duration: 0.45, ease: 'power3.inOut' }, 0.1)
-        .to(s.v, { strokeDashoffset: 0, duration: 0.5, ease: 'power2.inOut' }, '-=0.1')
-        .to(s.right, { scaleY: 1, duration: 0.7, ease: 'expo.out' }, '-=0.1')
-        .add(dotJourney(s.dot), '-=0.35');
+        .add(riseIn(svg), 0.1);
     };
     if (reduced) return show();
     gsap.to(form, { opacity: 0, y: -24, duration: 0.45, ease: 'power2.in', onComplete: show });

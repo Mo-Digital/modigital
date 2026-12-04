@@ -38,9 +38,16 @@ await png(symDark, 32).toFile(fileURLToPath(out('favicon-32-light.png')));
 await png(symLight, 32).toFile(fileURLToPath(out('favicon-32-dark.png')));
 await png(symSilver, 32).toFile(fileURLToPath(out('favicon-32.png')));
 
-// App-Icons (Homescreen): iOS/Android runden selbst ab – hier bleibt die Charcoal-Fläche
+// Apple-Icon (Safari nutzt es auch für Tabs): nur das Symbol in Silber, transparent, mit etwas Luft
+{
+  const inner = await png(symSilver, 144).toBuffer();
+  await sharp({ create: { width: 180, height: 180, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: inner, left: 18, top: 18 }])
+    .png()
+    .toFile(fileURLToPath(out('apple-touch-icon.png')));
+}
+// Android/Manifest: Charcoal-Fläche (wird vom System maskiert)
 for (const [name, size] of [
-  ['apple-touch-icon.png', 180],
   ['icon-192.png', 192],
   ['icon-512.png', 512],
 ]) {

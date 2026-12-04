@@ -13,12 +13,13 @@ const portrait = Object.values(found)[0]?.default;
 
 <section id="haltung" class="relative section-y" data-theme="light" aria-labelledby="haltung-title">
   <div class="wrap">
-    <div class="grid gap-8 md:grid-cols-12 md:items-start">
-      <p class="t-label md:col-span-3 md:pt-[0.9em]" data-fade><span class="dot mr-2 align-[0.05em]"></span>Haltung</p>
-      <h2 id="haltung-title" class="haltung-title md:col-span-9" data-split>Ein Ansprechpartner.<br />Kein Apparat.</h2>
+    <div class="flex flex-col items-center text-center">
+      <p class="t-label" data-fade><span class="dot mr-2 align-[0.05em]"></span>Haltung</p>
+      <h2 id="haltung-title" class="haltung-title mt-7" data-split>Ein Ansprechpartner.<br />Kein Apparat.</h2>
+      <p class="haltung-lead mt-7" data-fade>Ich bin Mo. Von der ersten Idee bis zum Reporting sprichst du nur mit mir.</p>
     </div>
 
-    <div class="mt-16 grid gap-14 md:mt-24 md:grid-cols-12 md:gap-8">
+    <div class="mt-16 grid gap-14 md:mt-24 md:grid-cols-12 md:items-center md:gap-8">
       <figure class="portrait md:col-span-5 lg:col-span-4" data-portrait>
         {
           portrait ? (
@@ -46,11 +47,7 @@ const portrait = Object.values(found)[0]?.default;
       </figure>
 
       <div class="md:col-span-7 md:col-start-6 lg:col-span-7 lg:col-start-6">
-        <p class="t-lead max-w-[26ch]" data-split>
-          Ich bin Mo. Von der ersten Idee bis zum Reporting sprichst du nur mit mir.
-        </p>
-
-        <ol class="principles mt-14 md:mt-20">
+        <ol class="principles">
           {
             principles.map((p, i) => (
               <li class="principle" data-fade>
@@ -125,7 +122,13 @@ const portrait = Object.values(found)[0]?.default;
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1;
-    font-size: clamp(1.9rem, 4.6vw, 5.25rem);
+    font-size: clamp(1.9rem, 4.4vw, 4.75rem);
+  }
+  .haltung-lead {
+    font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+    line-height: 1.4;
+    max-width: 34ch;
+    opacity: 0.8;
   }
   .principle {
     align-items: baseline;

@@ -1,5 +1,6 @@
 ---
 import ContactForm from './ContactForm.astro';
+import SocialIcons from './SocialIcons.astro';
 import { site } from '../content/site';
 interface Props {
   as?: 'h1' | 'h2';
@@ -13,9 +14,19 @@ const { as: Tag = 'h2' } = Astro.props;
     <Tag id="kontakt-title" class="t-h1 mt-8 max-w-[14ch]" data-split>Wo willst du hin?</Tag>
 
     <div class="mt-10 grid gap-x-8 gap-y-14 md:mt-24 md:grid-cols-12 md:grid-rows-[auto_1fr]">
-      <p class="t-lead max-w-[22ch] md:col-span-4" data-fade>
-        Kostenloses Erstgespräch, 15–30 Minuten. Direkt mit mir.
-      </p>
+      <div class="md:col-span-4" data-fade>
+        <p class="contact-lead">Kostenloses Erstgespräch.</p>
+        <ul class="mt-6 space-y-3 text-silver">
+          {
+            ['15–30 Minuten, per Video oder vor Ort', 'Direkt mit mir, ohne Vertrieb', 'Antwort innerhalb von 24 Stunden'].map((t) => (
+              <li class="flex items-center gap-3">
+                <span class="dot" style="width:6px;height:6px" />
+                {t}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
 
       <div class="order-3 md:order-none md:col-span-4 md:row-start-2">
         <div class="hairline mb-12 md:mt-12"></div>
@@ -27,16 +38,7 @@ const { as: Tag = 'h2' } = Astro.props;
           </div>
           <div>
             <dt class="t-label text-silver">Social</dt>
-            <dd class="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-xl">
-              {
-                site.social.map((s) => (
-                  <a class="link" href={s.href} rel="noopener me" target="_blank">
-                    {s.label}
-                    <span class="sr-only"> {s.handle} (öffnet in neuem Tab)</span>
-                  </a>
-                ))
-              }
-            </dd>
+            <dd class="mt-4"><SocialIcons /></dd>
           </div>
         </dl>
       </div>
@@ -47,3 +49,13 @@ const { as: Tag = 'h2' } = Astro.props;
     </div>
   </div>
 </section>
+
+<style>
+  .contact-lead {
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    font-size: clamp(1.5rem, 2.1vw, 2.1rem);
+  }
+</style>

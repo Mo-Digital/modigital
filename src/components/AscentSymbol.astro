@@ -1,9 +1,10 @@
 ---
 /**
- * Das Original-Symbol, über Masken „aufgezeichnet“.
- * Die sichtbare Form ist immer der unveränderte Originalpfad – animiert wird nur,
- * WELCHER Teil davon sichtbar ist:
- *   1. linker Strich steigt   2. Diagonalen zeichnen sich   3. rechter Strich steigt höher   4. Kreis setzt
+ * Das Original-Symbol. Die sichtbare Form ist immer der unveränderte Originalpfad –
+ * animiert wird nur, WELCHER Teil davon sichtbar ist (eine einfache Clip-Fläche, flüssig auch in Safari):
+ *   intro: das M steigt von unten auf, der Kreis fällt, rollt ins Tal und fliegt das M hinauf
+ *   scrub: die Fläche folgt beim Scrollen dem Kreis von links nach rechts
+ *   static: vollständig sichtbar
  * Ohne JS / bei reduzierter Bewegung ist das Symbol vollständig sichtbar.
  */
 import { symbol } from '../lib/brand';
@@ -17,8 +18,8 @@ interface Props {
   color?: string;
 }
 const { id, mode = 'intro', track = false, class: cls = '', color = '#c9c4ba' } = Astro.props;
-const mask = `${id}-mask`;
 const clip = `${id}-clip`;
+const animated = mode !== 'static';
 ---
 
 <svg
@@ -29,31 +30,17 @@ const clip = `${id}-clip`;
   focusable="false"
   overflow="visible"
 >
-  <defs>
-    <clipPath id={clip} clipPathUnits="userSpaceOnUse">
-      <rect x="27" y="0" width="47.6" height="102"></rect>
-    </clipPath>
-    <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="102" height="102">
-      {/* Scrub: eine einzige Fläche, die dem Kreis von links nach rechts folgt */}
-      {mode === 'scrub' && <rect data-seg="fill" x="13.5" y="0" width="75" height="102" fill="#fff"></rect>}
-      {mode !== 'scrub' && (<>
-      <rect data-seg="left" x="13" y="38.5" width="14.25" height="50.5" fill="#fff"></rect>
-      <g clip-path={`url(#${clip})`}>
-        <path
-          data-seg="v"
-          d="M22 41 L52 79 L80 17"
-          fill="none"
-          stroke="#fff"
-          stroke-width="30"
-          stroke-linejoin="round"
-          pathLength="1"></path>
-      </g>
-      <rect data-seg="right" x="74.5" y="13" width="14.5" height="76" fill="#fff"></rect>
-      </>)}
-    </mask>
-  </defs>
-  {track && <path class="ascent-track" d={symbol.m} fill="#3a3936"></path>}
-  {track && <path class="ascent-track" d={symbol.circle} fill="#3a3936"></path>}
-  <path d={symbol.m} fill={color} mask={`url(#${mask})`}></path>
-  <path data-seg="dot" d={symbol.circle} fill={color}></path>
+  {
+    animated && (
+      <defs>
+        <clipPath id={clip} clipPathUnits="userSpaceOnUse">
+          <rect data-seg="clip" x="13.5" y="13.5" width="75" height="75" />
+        </clipPath>
+      </defs>
+    )
+  }
+  {track && <path class="ascent-track" d={symbol.m} fill="#3a3936" />}
+  {track && <path class="ascent-track" d={symbol.circle} fill="#3a3936" />}
+  <path data-seg="m" d={symbol.m} fill={color} clip-path={animated ? `url(#${clip})` : undefined} />
+  <path data-seg="dot" d={symbol.circle} fill={color} />
 </svg>
