@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 const BASE = (process.env.SITE_BASE || '').replace(/\/$/, '');
 
 /** Schreibt alle wurzel-relativen Pfade ("/kontakt/", "/fonts/…") im fertigen HTML auf den Unterordner um. */
+/** @returns {import('astro').AstroIntegration} */
 function basePaths() {
   return {
     name: 'base-paths',
@@ -20,7 +21,9 @@ function basePaths() {
       'astro:build:done': async ({ dir }) => {
         if (!BASE) return;
         const root = fileURLToPath(dir);
+        /** @type {string[]} */
         const files = [];
+        /** @param {string} d */
         const walk = async (d) => {
           for (const e of await readdir(d, { withFileTypes: true })) {
             const p = join(d, e.name);
