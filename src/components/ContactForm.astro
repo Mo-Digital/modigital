@@ -476,8 +476,10 @@ const calOrigin = (import.meta.env.PUBLIC_CAL_ORIGIN || 'https://cal.com').repla
   }
 
   /* ── Erfolg */
+  /* Schmal halten: Cal.com zeigt dann alles untereinander, ohne eigenen Scrollbereich – die Seite scrollt normal */
   .cbook-frame {
     margin-top: 2rem;
+    max-width: 46rem;
     min-height: 34rem;
     border-radius: 1.25rem;
     overflow: hidden;
