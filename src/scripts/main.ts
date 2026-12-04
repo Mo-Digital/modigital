@@ -5,10 +5,12 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
+import { DOT, dotJourney, hideSymbol } from './ascent';
+import { initContact } from './contact';
+import { initFocus, initGrowth } from './tiles';
 import Lenis from 'lenis';
 
-gsap.registerPlugin(ScrollTrigger, SplitText, MotionPathPlugin);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const root = document.documentElement;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -181,66 +183,6 @@ function initMagnetic() {
       yTo(0);
     });
   });
-}
-
-/* ───────────────────────── Logo-Symbol: Segmente */
-function segs(svg: SVGSVGElement) {
-  return {
-    left: $('[data-seg="left"]', svg) as unknown as SVGRectElement,
-    v: $('[data-seg="v"]', svg) as unknown as SVGPathElement,
-    right: $('[data-seg="right"]', svg) as unknown as SVGRectElement,
-    dot: $('[data-seg="dot"]', svg) as unknown as SVGPathElement,
-  };
-}
-function hideSymbol(svg: SVGSVGElement) {
-  const s = segs(svg);
-  gsap.set([s.left, s.right], { scaleY: 0, transformOrigin: '50% 100%' });
-  gsap.set(s.v, { strokeDasharray: 1, strokeDashoffset: 1 });
-  gsap.set(s.dot, { scale: 0, transformOrigin: '50% 50%' });
-  return s;
-}
-
-/**
- * Weg des Kreises über das M (Versatz zur Ruheposition, Einheiten des viewBox 0 0 102 102).
- * Der Kreis liegt dabei immer um seinen Radius über der Kante des Original-Pfads.
- */
-const DOT = {
-  onStem: { x: 0, y: 12 }, // auf dem linken Strich
-  path: {
-    down: [
-      { x: 0, y: 12 },
-      { x: 9.5, y: 13 },
-      { x: 11.8, y: 14.3 },
-      { x: 28.9, y: 33.5 }, // im Tal
-    ],
-    up: [
-      { x: 28.9, y: 33.5 },
-      { x: 48.6, y: -9.6 },
-      { x: 55.3, y: -13.4 },
-      { x: 61.5, y: -13.5 }, // auf dem höheren rechten Strich – das Ziel
-    ],
-    home: [
-      { x: 61.5, y: -13.5 },
-      { x: 30, y: -24 },
-      { x: 0, y: 0 },
-    ],
-  },
-};
-
-/** Der Kreis springt, rollt ins Tal, fliegt das M hinauf – und kehrt als Idee an seinen Platz zurück. */
-function dotJourney(dot: SVGPathElement) {
-  return gsap
-    .timeline()
-    .set(dot, { x: 0, y: -46, scale: 1, opacity: 1, transformOrigin: '50% 50%' })
-    .to(dot, { y: DOT.onStem.y, duration: 0.42, ease: 'power2.in' })
-    .to(dot, { scaleY: 0.78, scaleX: 1.16, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.out' })
-    .to(dot, { y: -10, duration: 0.3, ease: 'power2.out' })
-    .to(dot, { y: DOT.onStem.y, duration: 0.28, ease: 'power2.in' })
-    .to(dot, { scaleY: 0.85, scaleX: 1.1, duration: 0.07, yoyo: true, repeat: 1 })
-    .to(dot, { motionPath: { path: DOT.path.down, curviness: 0.6 }, duration: 0.5, ease: 'power2.in' })
-    .to(dot, { motionPath: { path: DOT.path.up, curviness: 0.7 }, duration: 0.62, ease: 'power3.out' })
-    .to(dot, { scale: 1.2, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.out' }, '+=0.05')
-    .to(dot, { motionPath: { path: DOT.path.home, curviness: 1.3 }, duration: 0.8, ease: 'power2.inOut' }, '+=0.15');
 }
 
 /** Hero: linker Strich → Diagonalen → rechter Strich steigt → der Kreis springt und steigt auf */
@@ -455,108 +397,29 @@ function initProcess() {
   setActive(0);
 }
 
-/* ───────────────────────── Kontaktformular */
-function initForm() {
-  const form = $<HTMLFormElement>('[data-contact-form]');
-  if (!form) return;
-  const status = $('[data-form-status]', form)!;
-  const submit = $<HTMLButtonElement>('[data-submit]', form)!;
-  const label = $('[data-submit-label]', form)!;
-  const endpoint = form.dataset.endpoint || '';
-  const mail = form.dataset.mailto || 'info@mo-digital.net';
-
-  const fields: [string, (f: HTMLFormElement) => boolean][] = [
-    ['name', (f) => (f.elements.namedItem('name') as HTMLInputElement).value.trim().length > 1],
-    ['email', (f) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((f.elements.namedItem('email') as HTMLInputElement).value.trim())],
-    ['message', (f) => (f.elements.namedItem('message') as HTMLTextAreaElement).value.trim().length > 4],
-    ['consent', (f) => (f.elements.namedItem('consent') as HTMLInputElement).checked],
-  ];
-
-  const validate = () => {
-    let first: HTMLElement | null = null;
-    for (const [name, ok] of fields) {
-      const input = form.elements.namedItem(name) as HTMLInputElement;
-      const err = document.getElementById(`cf-${name}-err`);
-      const valid = ok(form);
-      input.setAttribute('aria-invalid', String(!valid));
-      if (err) {
-        err.hidden = valid;
-        if (!valid) input.setAttribute('aria-describedby', err.id);
-        else input.removeAttribute('aria-describedby');
-      }
-      if (!valid && !first) first = input;
-    }
-    return first;
-  };
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const invalid = validate();
-    if (invalid) {
-      invalid.focus();
-      status.textContent = 'Bitte prüfe die markierten Felder.';
-      return;
-    }
-    const data = new FormData(form);
-    if (String(data.get('website') || '')) return; // Honeypot
-
-    if (!endpoint) {
-      // Ohne Schnittstelle: vorausgefüllte E-Mail – kein Drittanbieter
-      const services = data.getAll('services').join(', ') || '–';
-      const body = [
-        `Name: ${data.get('name')}`,
-        `E-Mail: ${data.get('email')}`,
-        `Unternehmen: ${data.get('company') || '–'}`,
-        `Leistungen: ${services}`,
-        '',
-        String(data.get('message')),
-      ].join('\n');
-      window.location.href = `mailto:${mail}?subject=${encodeURIComponent('Anfrage Erstgespräch – ' + data.get('name'))}&body=${encodeURIComponent(body)}`;
-      status.textContent = 'Dein E-Mail-Programm öffnet sich mit deiner Nachricht. Bitte dort absenden.';
-      return;
-    }
-
-    submit.setAttribute('aria-busy', 'true');
-    submit.disabled = true;
-    label.textContent = 'Wird gesendet';
-    try {
-      const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-      if (!res.ok) throw new Error(String(res.status));
-      form.reset();
-      status.textContent = 'Danke! Deine Anfrage ist angekommen. Ich melde mich in Kürze persönlich bei dir.';
-      label.textContent = 'Gesendet';
-    } catch {
-      status.innerHTML = `Das hat leider nicht geklappt. Schreib mir gern direkt an <a class="link" href="mailto:${mail}">${mail}</a>.`;
-      label.textContent = 'Erneut senden';
-      submit.disabled = false;
-    } finally {
-      submit.removeAttribute('aria-busy');
-    }
-  });
-
-  form.addEventListener('input', (e) => {
-    const t = e.target as HTMLInputElement;
-    if (t.getAttribute('aria-invalid') === 'true') validate();
-  });
-}
-
 /* ───────────────────────── Start */
 initHeader();
 initMenu();
 initServices();
 initFaq();
 initProgress();
-initForm();
+initContact({ reduced });
 
 if (reduced) {
   // Alles statisch, nur Zustände setzen
   initProcess();
+  document.fonts.ready.then(() => {
+    initFocus(true);
+    initGrowth(true);
+  });
 } else {
   initCursor();
   initMagnetic();
   document.fonts.ready.then(() => {
     initReveals();
     initProcess();
+    initFocus(false);
+    initGrowth(false);
     root.classList.add('motion-ready');
     ScrollTrigger.refresh();
   });

@@ -26,29 +26,39 @@ import { symbol } from '../lib/brand';
         <p class="tile-claim">Insight vor<br />Umsetzung.</p>
       </div>
 
-      <!-- C: Disziplinen -->
+      <!-- C: Fokus – ein Wort nach dem anderen, der Kreis wandert mit -->
       <div class="tile tile-words" data-tile>
-        <p class="t-label tile-label">Disziplinen</p>
-        <ul class="words" aria-label="Disziplinen">
-          <li>Social</li>
-          <li>Web</li>
-          <li>Marketing</li>
-          <li>Brand</li>
-        </ul>
+        <p class="t-label tile-label">Fokus</p>
+        <div class="words" data-focus>
+          <span class="focus-dot" aria-hidden="true" data-focus-dot></span>
+          <ul>
+          {
+            ['Social', 'Web', 'Marketing', 'Brand'].map((w, i) => (
+              <li data-focus-item data-active={i === 0 ? '' : undefined}>
+                <a href="/#leistungen">{w}</a>
+              </li>
+            ))
+          }
+          </ul>
+        </div>
       </div>
 
-      <!-- D: Ist / Ziel – die beiden Striche des M (2 : 3) -->
+      <!-- D: Wachstum – der Kreis springt immer höher, vom kleinen Ist zum großen Ziel -->
       <div class="tile tile-bars" data-tile>
-        <p class="t-label tile-label">Wachstum</p>
-        <div class="bars" aria-hidden="true">
+        <div class="bars-copy">
+          <p class="t-label tile-label">Wachstum</p>
+          <p class="t-h3 bars-claim">Jeder Sprung<br />ein Stück höher.</p>
+        </div>
+        <div class="bars" aria-hidden="true" data-growth>
           <div class="bar-col">
-            <span class="bar bar--ist" data-bar></span>
+            <span class="bar bar--ist" data-bar data-bar-ist></span>
             <span class="t-label">Ist</span>
           </div>
           <div class="bar-col">
-            <span class="bar bar--ziel" data-bar></span>
+            <span class="bar bar--ziel" data-bar data-bar-ziel></span>
             <span class="t-label">Ziel</span>
           </div>
+          <span class="growth-dot" data-growth-dot></span>
         </div>
       </div>
     </div>
@@ -123,49 +133,95 @@ import { symbol } from '../lib/brand';
     justify-content: space-between;
   }
   .words {
+    position: relative;
     font-stretch: 75%;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: -0.01em;
-    line-height: 0.92;
-    font-size: clamp(1.5rem, 2.3vw, 3rem);
+    line-height: 1;
+    font-size: clamp(1.45rem, 1.85vw, 2.6rem);
+    padding-left: 0.6em;
+  }
+  .words li a {
+    display: block;
+    padding-block: 0.04em;
+    color: var(--color-graphite);
+    transition:
+      color 0.5s var(--ease-ascent),
+      transform 0.6s var(--ease-ascent);
+  }
+  .words li[data-active] a {
+    color: var(--color-charcoal);
+    transform: translateX(0.06em);
+  }
+  .focus-dot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0.34em;
+    height: 0.34em;
+    border-radius: 999px;
+    background: var(--color-charcoal);
   }
   .tile-bars {
     grid-column: 1 / -1;
-    min-height: 15rem;
+    min-height: 24rem;
     background: var(--color-charcoal);
     box-shadow: inset 0 0 0 1px var(--color-graphite);
-    justify-content: space-between;
     color: var(--color-silver);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1.5rem;
+  }
+  .bars-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .bars-claim {
+    color: var(--color-bone);
+    font-size: clamp(1.35rem, 2vw, 2.2rem);
   }
   .bars {
+    position: relative;
     display: flex;
     align-items: flex-end;
-    gap: clamp(1rem, 2.5vw, 2.5rem);
-    height: 11rem;
-    margin-top: 2rem;
+    gap: clamp(1.25rem, 2.4vw, 2.75rem);
+    height: 100%;
+    min-height: 14rem;
+    padding-top: 2.5rem;
   }
   .bar-col {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.8rem;
     height: 100%;
     justify-content: flex-end;
   }
   .bar {
     display: block;
-    width: clamp(2.2rem, 3.6vw, 3.6rem);
+    width: clamp(2.6rem, 4.2vw, 4.5rem);
     background: var(--color-bone);
     transform-origin: 50% 100%;
   }
-  /* Verhältnis aus dem Logo: rechter Strich ein Drittel höher */
+  /* Ist: ganz klein. Ziel: ganz oben. */
   .bar--ist {
-    height: 66.6%;
+    height: 9%;
     background: var(--color-silver);
   }
   .bar--ziel {
     height: 100%;
+  }
+  .growth-dot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 999px;
+    background: var(--color-bone);
+    opacity: 0;
   }
 
   @media (min-width: 768px) {
@@ -193,11 +249,7 @@ import { symbol } from '../lib/brand';
     }
     .tile-bars {
       grid-column: 8 / 13;
-    }
-    .bars {
-      height: 100%;
-      min-height: 9rem;
-      margin-top: 1.5rem;
+      min-height: 0;
     }
   }
 </style>

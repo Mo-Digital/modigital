@@ -12,13 +12,13 @@ const { as: Tag = 'h2' } = Astro.props;
     <p class="t-label text-silver" data-fade><span class="dot mr-2 align-[0.05em]"></span>Kontakt</p>
     <Tag id="kontakt-title" class="t-h1 mt-8 max-w-[14ch]" data-split>Wo willst du hin?</Tag>
 
-    <div class="mt-16 grid gap-16 md:mt-24 md:grid-cols-12 md:gap-8">
-      <div class="md:col-span-4">
-        <p class="t-lead max-w-[22ch]" data-fade>
-          Kostenloses Erstgespräch, 15–30 Minuten. Direkt mit mir.
-        </p>
+    <div class="mt-10 grid gap-x-8 gap-y-14 md:mt-24 md:grid-cols-12 md:grid-rows-[auto_1fr]">
+      <p class="t-lead max-w-[22ch] md:col-span-4" data-fade>
+        Kostenloses Erstgespräch, 15–30 Minuten. Direkt mit mir.
+      </p>
 
-        <div class="hairline my-12"></div>
+      <div class="order-3 md:order-none md:col-span-4 md:row-start-2">
+        <div class="hairline mb-12 md:mt-12"></div>
 
         <dl class="space-y-7" data-fade>
           <div>
@@ -41,7 +41,7 @@ const { as: Tag = 'h2' } = Astro.props;
         </dl>
       </div>
 
-      <div class="md:col-span-7 md:col-start-6" data-fade>
+      <div class="md:col-span-7 md:col-start-6 md:row-span-2 md:row-start-1" data-fade>
         <ContactForm />
       </div>
     </div>

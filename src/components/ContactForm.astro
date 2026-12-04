@@ -1,126 +1,275 @@
 ---
+/**
+ * Kontaktformular als Dialog: eine Frage nach der anderen.
+ * Ohne JavaScript werden alle Felder normal untereinander angezeigt.
+ *
+ * FORMULAR-SCHNITTSTELLE
+ * - Ohne PUBLIC_FORM_ENDPOINT: Es öffnet sich eine vorausgefüllte E-Mail an info@mo-digital.net.
+ * - Mit PUBLIC_FORM_ENDPOINT: POST (multipart/form-data). Felder: name, email, company, message, services[], website (Honeypot).
+ */
 import { contactServices, site } from '../content/site';
+import AscentSymbol from './AscentSymbol.astro';
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+const total = 5;
 ---
 
-<!--
-  FORMULAR-SCHNITTSTELLE
-  - Ohne PUBLIC_FORM_ENDPOINT: Es wird eine vorausgefüllte E-Mail an info@mo-digital.net geöffnet (kein Drittanbieter).
-  - Mit PUBLIC_FORM_ENDPOINT: POST (multipart/form-data) an diese URL. Felder: name, email, company, message, services[], website (Honeypot).
--->
-<form
-  class="cform"
-  data-contact-form
-  data-endpoint={endpoint}
-  data-mailto={site.email}
-  action={endpoint || `mailto:${site.email}`}
-  method="post"
-  enctype={endpoint ? 'multipart/form-data' : 'text/plain'}
-  novalidate
->
-  <div class="grid gap-x-8 gap-y-9 sm:grid-cols-2">
-    <div class="field">
-      <label for="cf-name" class="t-label">Name <span aria-hidden="true">*</span></label>
-      <input id="cf-name" name="name" type="text" autocomplete="name" required aria-required="true" />
-      <p class="field-error t-label" id="cf-name-err" hidden>Bitte gib deinen Namen an.</p>
-    </div>
-    <div class="field">
-      <label for="cf-email" class="t-label">E-Mail <span aria-hidden="true">*</span></label>
-      <input id="cf-email" name="email" type="email" autocomplete="email" required aria-required="true" />
-      <p class="field-error t-label" id="cf-email-err" hidden>Bitte gib eine gültige E-Mail-Adresse an.</p>
-    </div>
-    <div class="field sm:col-span-2">
-      <label for="cf-company" class="t-label">Unternehmen</label>
-      <input id="cf-company" name="company" type="text" autocomplete="organization" />
+<div class="cform-wrap" data-cform-wrap>
+  <form
+    class="cform"
+    data-contact-form
+    data-endpoint={endpoint}
+    data-mailto={site.email}
+    action={endpoint || `mailto:${site.email}`}
+    method="post"
+    enctype={endpoint ? 'multipart/form-data' : 'text/plain'}
+    novalidate
+  >
+    <div class="cform-progress" aria-hidden="true">
+      <span class="t-label text-silver"><span data-step-count>01</span> / 0{total}</span>
+      <span class="cform-track"><span class="cform-dot" data-progress-dot></span></span>
     </div>
 
-    <fieldset class="sm:col-span-2">
-      <legend class="t-label mb-5">Wobei kann ich helfen?</legend>
-      <div class="chips">
-        {
-          contactServices.map((s, i) => (
-            <label class="chip">
-              <input type="checkbox" name="services" value={s} id={`cf-s-${i}`} />
-              <span class="chip-ui">
-                <span class="chip-dot" aria-hidden="true" />
-                {s}
-              </span>
-            </label>
-          ))
-        }
-      </div>
-    </fieldset>
+    <ol class="csteps">
+      <!-- 1 Name -->
+      <li class="cstep" data-step="name">
+        <div class="cstep-active">
+          <label for="cf-name" class="cstep-q" data-q>Wie heißt du?</label>
+          <div class="cstep-row">
+            <input id="cf-name" name="name" type="text" autocomplete="name" required aria-required="true" placeholder="Vor- und Nachname" />
+            <button type="button" class="cnext" data-next><span class="btn-dot" aria-hidden="true"></span>Weiter</button>
+          </div>
+          <p class="field-error t-label" id="cf-name-err" hidden>Bitte gib deinen Namen an.</p>
+        </div>
+        <div class="cstep-sum" data-sum hidden>
+          <span class="t-label text-silver">Name</span><span class="cstep-val" data-val></span>
+          <button type="button" class="cedit t-label" data-edit>Ändern<span class="sr-only"> (Name)</span></button>
+        </div>
+      </li>
 
-    <div class="field sm:col-span-2">
-      <label for="cf-message" class="t-label">Dein Anliegen <span aria-hidden="true">*</span></label>
-      <textarea id="cf-message" name="message" rows="4" required aria-required="true"></textarea>
-      <p class="field-error t-label" id="cf-message-err" hidden>Erzähl mir kurz, worum es geht.</p>
-    </div>
+      <!-- 2 E-Mail -->
+      <li class="cstep" data-step="email">
+        <div class="cstep-active">
+          <label for="cf-email" class="cstep-q" data-q>
+            <span data-greet hidden>Hi <span data-first-name></span>. </span>Wie erreiche ich dich?
+          </label>
+          <div class="cstep-row">
+            <input id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-required="true" placeholder="name@unternehmen.de" />
+            <button type="button" class="cnext" data-next><span class="btn-dot" aria-hidden="true"></span>Weiter</button>
+          </div>
+          <p class="field-error t-label" id="cf-email-err" hidden>Bitte gib eine gültige E-Mail-Adresse an.</p>
+        </div>
+        <div class="cstep-sum" data-sum hidden>
+          <span class="t-label text-silver">E-Mail</span><span class="cstep-val" data-val></span>
+          <button type="button" class="cedit t-label" data-edit>Ändern<span class="sr-only"> (E-Mail)</span></button>
+        </div>
+      </li>
 
-    <div class="hp" aria-hidden="true">
-      <label for="cf-website">Website</label>
-      <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-    </div>
+      <!-- 3 Unternehmen -->
+      <li class="cstep" data-step="company">
+        <div class="cstep-active">
+          <label for="cf-company" class="cstep-q" data-q>Für welches Unternehmen? <span class="cstep-opt t-label">optional</span></label>
+          <div class="cstep-row">
+            <input id="cf-company" name="company" type="text" autocomplete="organization" placeholder="Name des Unternehmens" />
+            <button type="button" class="cnext" data-next><span class="btn-dot" aria-hidden="true"></span>Weiter</button>
+          </div>
+        </div>
+        <div class="cstep-sum" data-sum hidden>
+          <span class="t-label text-silver">Unternehmen</span><span class="cstep-val" data-val></span>
+          <button type="button" class="cedit t-label" data-edit>Ändern<span class="sr-only"> (Unternehmen)</span></button>
+        </div>
+      </li>
 
-    <div class="sm:col-span-2">
-      <label class="consent">
-        <input type="checkbox" name="consent" required aria-required="true" id="cf-consent" />
-        <span class="consent-box" aria-hidden="true"></span>
-        <span class="text-sm leading-relaxed text-silver">
-          Ich bin einverstanden, dass meine Angaben zur Bearbeitung meiner Anfrage verwendet werden. Details in der
-          <a href="/datenschutz/" class="link text-bone">Datenschutzerklärung</a>. <span aria-hidden="true">*</span>
-        </span>
-      </label>
-      <p class="field-error t-label" id="cf-consent-err" hidden>Bitte bestätige den Datenschutzhinweis.</p>
-    </div>
+      <!-- 4 Anliegen -->
+      <li class="cstep" data-step="message">
+        <div class="cstep-active">
+          <label for="cf-message" class="cstep-q" data-q>Worum geht es?</label>
+          <div class="cstep-row cstep-row--area">
+            <textarea id="cf-message" name="message" rows="3" required aria-required="true" placeholder="Ein, zwei Sätze reichen."></textarea>
+            <button type="button" class="cnext" data-next><span class="btn-dot" aria-hidden="true"></span>Weiter</button>
+          </div>
+          <p class="field-error t-label" id="cf-message-err" hidden>Erzähl mir kurz, worum es geht.</p>
+        </div>
+        <div class="cstep-sum" data-sum hidden>
+          <span class="t-label text-silver">Anliegen</span><span class="cstep-val cstep-val--clip" data-val></span>
+          <button type="button" class="cedit t-label" data-edit>Ändern<span class="sr-only"> (Anliegen)</span></button>
+        </div>
+      </li>
+
+      <!-- 5 Leistungen + Absenden -->
+      <li class="cstep" data-step="services">
+        <div class="cstep-active">
+          <fieldset>
+            <legend class="cstep-q" data-q>Wobei kann ich helfen?</legend>
+            <div class="chips mt-6">
+              {
+                contactServices.map((s, i) => (
+                  <label class="chip">
+                    <input type="checkbox" name="services" value={s} id={`cf-s-${i}`} />
+                    <span class="chip-ui">
+                      <span class="chip-dot" aria-hidden="true" />
+                      {s}
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <div class="hp" aria-hidden="true">
+            <label for="cf-website">Website</label>
+            <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <label class="consent mt-10">
+            <input type="checkbox" name="consent" required aria-required="true" id="cf-consent" />
+            <span class="consent-box" aria-hidden="true"></span>
+            <span class="text-sm leading-relaxed text-silver">
+              Meine Angaben dürfen zur Bearbeitung der Anfrage genutzt werden
+              (<a href="/datenschutz/" class="link text-bone">Datenschutz</a>).
+            </span>
+          </label>
+          <p class="field-error t-label mt-3" id="cf-consent-err" hidden>Bitte bestätige den Datenschutzhinweis.</p>
+
+          <button type="submit" class="btn mt-10" data-magnetic data-submit>
+            <span class="btn-dot" aria-hidden="true"></span>
+            <span data-submit-label>Anfrage senden</span>
+          </button>
+        </div>
+      </li>
+    </ol>
+
+    <p class="sr-only" role="status" aria-live="polite" data-step-status></p>
+    <p class="form-status mt-6" role="alert" data-form-status></p>
+  </form>
+
+  <!-- Erfolg -->
+  <div class="csuccess" data-success hidden tabindex="-1" aria-labelledby="csuccess-title">
+    <AscentSymbol id="success-symbol" mode="static" class="csuccess-symbol" />
+    <p class="t-label text-silver" data-success-kicker>Anfrage gesendet</p>
+    <h3 id="csuccess-title" class="t-h2 mt-5" data-success-title>Danke<span data-success-name></span>.</h3>
+    <p class="t-lead mt-6 max-w-[22ch]" data-success-line>Du bist einen Schritt näher an deinem Ziel.</p>
+    <p class="mt-8 flex items-center gap-3 text-silver" data-success-note>
+      <span class="dot" style="width:7px;height:7px"></span>
+      <span data-success-text>Ich melde mich innerhalb von 24 Stunden persönlich bei dir.</span>
+    </p>
   </div>
-
-  <div class="mt-12 flex flex-wrap items-center gap-6">
-    <button type="submit" class="btn" data-magnetic data-submit>
-      <span class="btn-dot" aria-hidden="true"></span>
-      <span data-submit-label>Anfrage senden</span>
-    </button>
-    <p class="t-label text-silver">* Pflichtfeld</p>
-  </div>
-  <p class="form-status mt-6" role="status" aria-live="polite" data-form-status></p>
-</form>
+</div>
 
 <style>
-  .field {
+  /* ── Fortschritt */
+  .cform-progress {
+    display: none;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+  :global(.js) .cform-progress {
     display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
   }
-  .field label {
+  .cform-track {
+    position: relative;
+    flex: 1;
+    height: 1px;
+    background: var(--color-graphite);
+  }
+  .cform-dot {
+    position: absolute;
+    left: 0;
+    top: -5px;
+    width: 11px;
+    height: 11px;
+    border-radius: 99px;
+    background: var(--color-bone);
+  }
+
+  /* ── Schritte */
+  .csteps {
+    display: grid;
+    gap: 2.75rem;
+  }
+  .cstep-q {
+    display: block;
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    font-size: clamp(1.7rem, 3.4vw, 3.2rem);
+    text-wrap: balance;
+  }
+  .cstep-opt {
+    display: inline-block;
+    vertical-align: middle;
     color: var(--color-silver);
+    margin-left: 0.4rem;
+    font-size: 0.72rem;
   }
-  .field input,
-  .field textarea {
-    width: 100%;
-    background: transparent;
-    border: 0;
+  .cstep-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-top: clamp(1.25rem, 2.5vw, 2rem);
     border-bottom: 1px solid var(--color-graphite);
-    padding: 0.4rem 0 0.85rem;
-    font-size: clamp(1.15rem, 1.6vw, 1.5rem);
-    color: var(--color-bone);
-    border-radius: 0;
     transition: border-color 0.4s;
-    resize: vertical;
   }
-  .field input:focus,
-  .field textarea:focus {
-    outline: none;
+  .cstep-row:focus-within {
     border-bottom-color: var(--color-bone);
   }
-  .field input:focus-visible,
-  .field textarea:focus-visible {
-    box-shadow: 0 1px 0 0 var(--color-bone);
+  .cstep-row input,
+  .cstep-row textarea {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    padding: 0.35rem 0 0.9rem;
+    font-size: clamp(1.25rem, 2.1vw, 1.9rem);
+    color: var(--color-bone);
+    resize: none;
+    border-radius: 0;
   }
-  .field [aria-invalid='true'] {
-    border-bottom-color: var(--color-silver);
+  .cstep-row input::placeholder,
+  .cstep-row textarea::placeholder {
+    color: color-mix(in srgb, var(--color-silver) 62%, transparent);
+  }
+  .cstep-row input:focus,
+  .cstep-row textarea:focus {
+    outline: none;
+  }
+  .cstep-row:has([aria-invalid='true']) {
     border-bottom-style: dashed;
+    border-bottom-color: var(--color-silver);
+  }
+  .cnext {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    flex: none;
+    margin-bottom: 0.7rem;
+    padding: 0.7rem 1.05rem 0.7rem 0.9rem;
+    border-radius: 999px;
+    background: var(--color-bone);
+    color: var(--color-charcoal);
+    font-stretch: 75%;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.74rem;
+    line-height: 1;
+    transition: background-color 0.4s;
+  }
+  .cnext:hover {
+    background: var(--color-silver);
+  }
+  .cnext .btn-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 9px;
+    background: currentColor;
+  }
+  :global(.js) .cnext {
+    display: inline-flex;
   }
   .field-error {
+    margin-top: 0.8rem;
     color: var(--color-bone);
   }
   .field-error::before {
@@ -133,6 +282,51 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
     margin-right: 0.5rem;
     vertical-align: 0.1em;
   }
+
+  /* Stepper-Zustände (nur mit JS) */
+  :global(.js) .csteps {
+    gap: 0;
+  }
+  /* Schon vor dem Skript: nur die erste Frage zeigen (kein Layout-Sprung) */
+  :global(.js) .cstep:not([data-state]):not([data-step='name']),
+  :global([data-stepper]) .cstep:not([data-state]) {
+    display: none;
+  }
+  :global(.js) .cstep[data-step='name']:not([data-state]) {
+    padding-top: clamp(1.75rem, 3vw, 2.75rem);
+  }
+  :global([data-stepper]) .cstep[data-state='done'] .cstep-active {
+    display: none;
+  }
+  .cstep-sum {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr auto;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.95rem;
+    border-bottom: 1px solid var(--color-graphite);
+  }
+  .cstep-sum[hidden] {
+    display: none;
+  }
+  :global([data-stepper]) .cstep[data-state='active'] {
+    padding-top: clamp(1.75rem, 3vw, 2.75rem);
+  }
+  .cstep-val {
+    font-size: 1.05rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cedit {
+    color: var(--color-silver);
+    font-size: 0.7rem;
+  }
+  .cedit:hover {
+    color: var(--color-bone);
+  }
+
+  /* ── Auswahl */
   .chips {
     display: flex;
     flex-wrap: wrap;
@@ -148,11 +342,11 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 0.75rem 1.1rem;
+    padding: 0.8rem 1.15rem;
     border-radius: 999px;
     box-shadow: inset 0 0 0 1px var(--color-graphite);
     cursor: pointer;
-    font-size: 0.95rem;
+    font-size: 0.98rem;
     transition:
       background-color 0.4s var(--ease-ascent),
       color 0.4s,
@@ -180,6 +374,8 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
     outline: 2px solid var(--color-silver);
     outline-offset: 3px;
   }
+
+  /* ── Einwilligung */
   .consent {
     display: grid;
     grid-template-columns: 1.4rem 1fr;
@@ -225,7 +421,6 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
     height: 1px;
     overflow: hidden;
   }
-  /* Ladeindikator: der Kreis pulsiert / steigt */
   :global([data-submit][aria-busy='true']) .btn-dot {
     animation: dot-rise 0.9s var(--ease-in-out-ascent) infinite;
   }
@@ -240,5 +435,19 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
   }
   .form-status:empty {
     display: none;
+  }
+
+  /* ── Erfolg */
+  .csuccess {
+    outline: none;
+  }
+  .csuccess[hidden] {
+    display: none;
+  }
+  :global(.csuccess-symbol) {
+    width: clamp(6rem, 12vw, 9rem);
+    height: auto;
+    margin-bottom: 2rem;
+    margin-left: -0.6rem;
   }
 </style>

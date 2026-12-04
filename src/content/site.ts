@@ -6,7 +6,10 @@ export const site = {
   name: 'MO DIGITAL',
   url: 'https://mo-digital.net',
   email: 'info@mo-digital.net',
-  owner: 'Muhammed Emin Hakan',
+  /** Anzeige auf der Website */
+  owner: 'Muhammed Emin H.',
+  /** Voller Name – gesetzlich nur in Impressum (§ 5 DDG) und Datenschutz (Art. 13 DSGVO) nötig */
+  ownerLegal: 'Muhammed Emin Hakan',
   ownerShort: 'Mo',
   region: 'Heilbronn' as string | null,
   regionLong: 'Heilbronn und Baden-Württemberg',
