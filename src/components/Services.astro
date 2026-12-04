@@ -29,8 +29,9 @@ import { services } from '../content/site';
                 </span>
                 <span class="service-title">{s.title}</span>
                 <span class="service-icon" aria-hidden="true">
-                  <i />
-                  <i />
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14M6 13l6 6 6-6" />
+                  </svg>
                 </span>
               </button>
             </h3>
@@ -129,36 +130,38 @@ import { services } from '../content/site';
       transform: translateY(-0.25rem);
     }
   }
+  /* Pfeil im Kreis: zeigt nach unten (aufklappen), offen dreht er nach oben */
   .service-icon {
-    position: relative;
-    width: clamp(2.6rem, 4vw, 3.6rem);
+    display: grid;
+    place-items: center;
+    width: 3rem;
     aspect-ratio: 1;
     border-radius: 999px;
     box-shadow: inset 0 0 0 1px var(--color-graphite);
+    color: var(--color-silver);
     transition:
-      background-color 0.5s var(--ease-ascent),
-      box-shadow 0.5s;
+      background-color 0.45s var(--ease-ascent),
+      color 0.45s var(--ease-ascent),
+      box-shadow 0.45s;
   }
-  .service-icon i {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 34%;
-    height: 1.5px;
-    background: currentColor;
-    transform: translate(-50%, -50%);
-    transition: transform 0.6s var(--ease-ascent);
+  .service-icon svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    transition: transform 0.55s var(--ease-ascent);
   }
-  .service-icon i:last-child {
-    transform: translate(-50%, -50%) rotate(90deg);
+  @media (hover: hover) {
+    .service-head:hover .service-icon {
+      color: var(--color-bone);
+      box-shadow: inset 0 0 0 1px var(--color-silver);
+    }
   }
   [aria-expanded='true'] .service-icon {
     background: var(--color-bone);
     color: var(--color-charcoal);
     box-shadow: none;
   }
-  [aria-expanded='true'] .service-icon i:last-child {
-    transform: translate(-50%, -50%) rotate(0deg);
+  [aria-expanded='true'] .service-icon svg {
+    transform: rotate(180deg);
   }
   [aria-expanded='true'] .service-no {
     color: var(--color-bone);
