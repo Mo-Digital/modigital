@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 const src = (f) => new URL(`../brand-source/${f}`, import.meta.url);
 const out = (f) => new URL(`../public/${f}`, import.meta.url);
 
-const symbolOnCharcoal = await readFile(src('MO-Digital_Symbol_auf-Charcoal.svg'));
 
 /* Browser-Tab: nur das Symbol, ohne Fläche – eng zugeschnitten (Pfade unverändert, nur der Bildausschnitt).
    Hell auf dunkler Tab-Leiste, dunkel auf heller. */
@@ -46,12 +45,17 @@ await png(symSilver, 32).toFile(fileURLToPath(out('favicon-32.png')));
     .png()
     .toFile(fileURLToPath(out('apple-touch-icon.png')));
 }
-// Android/Manifest: Charcoal-Fläche (wird vom System maskiert)
+// Manifest: ebenfalls nur das Symbol, transparent – keine Fläche, kein Rand (Safari greift teils darauf zurück)
 for (const [name, size] of [
-  ['icon-192.png', 192],
-  ['icon-512.png', 512],
+  ['icon-symbol-192.png', 192],
+  ['icon-symbol-512.png', 512],
 ]) {
-  await sharp(symbolOnCharcoal, { density: 600 }).resize(size, size).png().toFile(fileURLToPath(out(name)));
+  const pad = Math.round(size * 0.1);
+  const inner = await png(symSilver, size - pad * 2).toBuffer();
+  await sharp({ create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: inner, left: pad, top: pad }])
+    .png()
+    .toFile(fileURLToPath(out(name)));
 }
 
 // favicon.ico (PNG-in-ICO, 32×32, Silber – auf hellen und dunklen Leisten sichtbar)
