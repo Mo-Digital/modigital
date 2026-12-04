@@ -28,7 +28,7 @@ const path = Astro.url.pathname;
     </nav>
 
     <div class="flex items-center gap-3">
-      <a href="/kontakt/" class="btn header-cta hidden sm:inline-flex" data-magnetic aria-current={path === '/kontakt/' ? 'page' : undefined}>
+      <a href="/kontakt/" class="btn header-cta hidden sm:inline-flex" data-magnetic aria-current={path.endsWith('/kontakt/') ? 'page' : undefined}>
         <span class="btn-dot" aria-hidden="true"></span>
         Erstgespräch
       </a>

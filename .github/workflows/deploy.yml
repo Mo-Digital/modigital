@@ -22,6 +22,7 @@ jobs:
       - uses: withastro/action@v3
         env:
           PUBLIC_FORM_ENDPOINT: ${{ vars.PUBLIC_FORM_ENDPOINT }}
+          SITE_BASE: ${{ vars.SITE_BASE }}
   deploy:
     needs: build
     runs-on: ubuntu-latest

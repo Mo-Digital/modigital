@@ -12,7 +12,10 @@ interface Props {
   schema?: boolean;
 }
 const { title, description, noindex = false, schema = false } = Astro.props;
-const canonical = new URL(Astro.url.pathname, site.url).href;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = base && Astro.url.pathname.startsWith(base) ? Astro.url.pathname.slice(base.length) || '/' : Astro.url.pathname;
+const canonical = new URL(path, site.url).href;
+const preview = import.meta.env.PREVIEW === '1' || Boolean(base);
 const ogImage = new URL('/og-image.png', site.url).href;
 
 const ld = {
@@ -60,7 +63,7 @@ const ld = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    {(noindex || preview) && <meta name="robots" content="noindex, follow" />}
     <meta name="theme-color" content="#1B1B1A" />
     <meta name="color-scheme" content="dark light" />
 
