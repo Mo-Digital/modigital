@@ -75,10 +75,14 @@ const path = Astro.url.pathname;
     position: fixed;
     inset: 0 0 auto 0;
     z-index: 60;
+    /* eigene Ebene: Ein-/Ausblenden läuft komplett auf der GPU */
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+    backface-visibility: hidden;
     transition:
-      transform 0.7s var(--ease-ascent),
-      background-color 0.5s var(--ease-ascent),
-      color 0.5s var(--ease-ascent);
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.45s ease,
+      color 0.45s ease;
     color: var(--color-bone);
   }
   .site-header::after {
@@ -98,7 +102,7 @@ const path = Astro.url.pathname;
     color: var(--color-charcoal);
   }
   .site-header[data-hidden] {
-    transform: translateY(-100%);
+    transform: translate3d(0, -100%, 0);
   }
   .logo {
     display: block;

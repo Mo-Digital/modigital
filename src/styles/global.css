@@ -349,6 +349,13 @@
   }
 }
 
+/* ───────────────────────── Scroll-gekoppelte Elemente auf eigener GPU-Ebene (kein Ruckeln) */
+.js [data-hero-symbol],
+.js [data-rise] {
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
 /* ───────────────────────── Reduzierte Bewegung: alles statisch */
 @media (prefers-reduced-motion: reduce) {
   *,

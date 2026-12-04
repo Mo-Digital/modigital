@@ -11,44 +11,31 @@ import { initFocus, initGrowth } from './tiles';
 import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
+// Mobil: das Ein-/Ausfahren der Adressleiste löst keine Neuberechnung (= kein Springen) aus
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const root = document.documentElement;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const $ = <T extends Element = HTMLElement>(s: string, c: ParentNode = document) => c.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, c: ParentNode = document) => [...c.querySelectorAll<T>(s)];
-const EASE = 'expo.out';
+const EASE = 'power3.out'; // sanfter Anlauf statt Sprung – wirkt flüssiger
 
 /* ───────────────────────── Smooth Scrolling */
 let lenis: Lenis | null = null;
 if (!reduced) {
-  lenis = new Lenis({ lerp: 0.14, anchors: { offset: -72 }, autoRaf: false });
+  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.95, anchors: { offset: -72 }, autoRaf: false });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis!.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 }
 
-/* ───────────────────────── Header: Theme unter der Kopfzeile, ein-/ausblenden */
-function initHeader() {
-  const header = $('[data-header]');
-  if (!header) return;
-  const sections = $$('[data-theme]').filter((el) => el.tagName !== 'HTML');
-  let lastY = window.scrollY;
-  const update = () => {
-    const y = window.scrollY;
-    header.toggleAttribute('data-scrolled', y > 24);
-    const hide = y > lastY && y > window.innerHeight * 0.6 && !root.hasAttribute('data-menu-open');
-    header.toggleAttribute('data-hidden', hide);
-    lastY = y;
-    const probe = header.offsetHeight / 2;
-    let theme = 'dark';
-    for (const s of sections) {
-      const r = s.getBoundingClientRect();
-      if (r.top <= probe && r.bottom > probe) theme = s.dataset.theme || 'dark';
-    }
-    if (root.hasAttribute('data-menu-open')) theme = 'dark';
-    header.dataset.on = theme;
-  };
+/* ───────────────────────── Scroll-Takt: ein gemeinsamer Takt für alle Scroll-Reaktionen */
+function onScrollFrame(fn: () => void) {
+  if (lenis) {
+    lenis.on('scroll', fn);
+    return;
+  }
   let ticking = false;
   window.addEventListener(
     'scroll',
@@ -56,13 +43,62 @@ function initHeader() {
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
-        update();
+        fn();
         ticking = false;
       });
     },
     { passive: true },
   );
-  header.addEventListener('focusin', () => header.removeAttribute('data-hidden'));
+}
+
+/* ───────────────────────── Header: Theme unter der Kopfzeile, ein-/ausblenden */
+function initHeader() {
+  const header = $('[data-header]');
+  if (!header) return;
+  const sections = $$('[data-theme]').filter((el) => el.tagName !== 'HTML');
+  // Ruhig statt nervös: ein Richtungswechsel zählt erst ab einer spürbaren Strecke
+  const HIDE_AFTER = 14;
+  const SHOW_AFTER = 10;
+  let probe = header.offsetHeight / 2;
+  let lastY = Math.max(0, window.scrollY);
+  let travel = 0;
+  let state = { scrolled: header.hasAttribute('data-scrolled'), hidden: false, on: header.dataset.on || 'dark' };
+  const update = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const y = Math.max(0, Math.min(window.scrollY, max)); // iOS-Gummiband ignorieren
+    const dy = y - lastY;
+    lastY = y;
+    if (dy !== 0) travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
+
+    const menu = root.hasAttribute('data-menu-open');
+    const scrolled = y > 24;
+    let hidden = state.hidden;
+    if (menu || y < window.innerHeight * 0.5) hidden = false;
+    else if (travel > HIDE_AFTER) hidden = true;
+    else if (travel < -SHOW_AFTER) hidden = false;
+
+    let on = 'dark';
+    if (!menu)
+      for (const s of sections) {
+        const r = s.getBoundingClientRect();
+        if (r.top <= probe && r.bottom > probe) on = s.dataset.theme || 'dark';
+      }
+
+    // Nur ins DOM schreiben, wenn sich wirklich etwas ändert
+    if (scrolled !== state.scrolled) header.toggleAttribute('data-scrolled', scrolled);
+    if (hidden !== state.hidden) header.toggleAttribute('data-hidden', hidden);
+    if (on !== state.on) header.dataset.on = on;
+    state = { scrolled, hidden, on };
+  };
+  onScrollFrame(update);
+  window.addEventListener('resize', () => {
+    probe = header.offsetHeight / 2;
+    update();
+  });
+  header.addEventListener('focusin', () => {
+    state.hidden = false;
+    header.removeAttribute('data-hidden');
+  });
   update();
 }
 
@@ -183,7 +219,7 @@ function initProgress() {
     const max = document.documentElement.scrollHeight - window.innerHeight;
     el.style.setProperty('--p', String(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0));
   };
-  window.addEventListener('scroll', update, { passive: true });
+  onScrollFrame(update);
   window.addEventListener('resize', update);
   update();
 }
