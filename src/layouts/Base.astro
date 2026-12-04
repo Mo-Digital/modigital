@@ -117,7 +117,6 @@ const ld = {
       <span class="progress-dot" data-progress-dot></span>
     </div>
     <!-- Der Kreis: Cursor-Follower -->
-    <div class="cursor" data-cursor aria-hidden="true"><span></span></div>
 
     <script>
       import '../scripts/main';
@@ -164,38 +163,6 @@ const ld = {
         background: #c9c4ba;
         bottom: 0;
         transform: translateY(calc(var(--p, 0) * -26vh + 4.5px));
-      }
-      .cursor {
-        position: fixed;
-        left: 0;
-        top: 0;
-        z-index: 90;
-        pointer-events: none;
-        opacity: 0;
-        mix-blend-mode: difference;
-        transition: opacity 0.4s;
-      }
-      .cursor span {
-        display: block;
-        width: 12px;
-        height: 12px;
-        margin: -6px 0 0 -6px;
-        border-radius: 999px;
-        background: #eeebe5;
-        transition:
-          transform 0.5s var(--ease-ascent),
-          opacity 0.3s;
-      }
-      :global(html[data-cursor='hover']) .cursor span {
-        transform: scale(4.2);
-      }
-      :global(html[data-cursor='text']) .cursor span {
-        transform: scale(0.5);
-      }
-      :global(html[data-cursor='on']) .cursor,
-      :global(html[data-cursor='hover']) .cursor,
-      :global(html[data-cursor='text']) .cursor {
-        opacity: 1;
       }
     </style>
   </body>

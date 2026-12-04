@@ -1,6 +1,7 @@
 ---
 import Legal from '../layouts/Legal.astro';
 import { site } from '../content/site';
+const formKey = import.meta.env.PUBLIC_FORM_KEY ?? '';
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
 ---
 
@@ -53,7 +54,15 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
     gesetzlichen Aufbewahrungspflichten bestehen.
   </p>
   {
-    endpoint ? (
+    formKey ? (
+      <p>
+        Für den Versand des Formulars nutze ich den Dienst Web3Forms. Deine
+        Angaben werden verschlüsselt an Web3Forms übertragen, als E-Mail an mich weitergeleitet und dort nicht
+        dauerhaft gespeichert. Dabei kann eine Übermittlung in die USA stattfinden. Rechtsgrundlage ist Art. 6 Abs. 1
+        lit. b und f DSGVO. Weitere Informationen:{' '}
+        <a href="https://web3forms.com/privacy" rel="noopener" target="_blank">web3forms.com/privacy</a>.
+      </p>
+    ) : endpoint ? (
       <p>
         Die Formulardaten werden verschlüsselt an einen von mir beauftragten Server übertragen und ausschließlich zur
         Bearbeitung deiner Anfrage genutzt.

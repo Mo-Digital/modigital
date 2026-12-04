@@ -22,7 +22,7 @@ const EASE = 'expo.out';
 /* ───────────────────────── Smooth Scrolling */
 let lenis: Lenis | null = null;
 if (!reduced) {
-  lenis = new Lenis({ duration: 1.15, anchors: { offset: -72 }, autoRaf: false });
+  lenis = new Lenis({ lerp: 0.14, anchors: { offset: -72 }, autoRaf: false });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis!.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -84,7 +84,7 @@ function initMenu() {
         gsap.fromTo(
           $$('.menu-item', menu),
           { yPercent: 110 },
-          { yPercent: 0, duration: 1, stagger: 0.05, ease: EASE, delay: 0.2 },
+          { yPercent: 0, duration: 0.7, stagger: 0.04, ease: EASE, delay: 0.1 },
         );
       $<HTMLElement>('a', menu)?.focus({ preventScroll: true });
     } else {
@@ -146,27 +146,6 @@ function initProgress() {
 }
 
 /* ───────────────────────── Cursor-Follower (der Kreis) */
-function initCursor() {
-  if (!finePointer || reduced) return;
-  const el = $('[data-cursor]');
-  if (!el) return;
-  const xTo = gsap.quickTo(el, 'x', { duration: 0.45, ease: 'power3' });
-  const yTo = gsap.quickTo(el, 'y', { duration: 0.45, ease: 'power3' });
-  const hoverSel = 'a, button, summary, label.chip, label.consent, [data-magnetic]';
-  window.addEventListener(
-    'pointermove',
-    (e) => {
-      xTo(e.clientX);
-      yTo(e.clientY);
-      const t = e.target as Element | null;
-      const state = t?.closest(hoverSel) ? 'hover' : t?.closest('input, textarea') ? 'text' : 'on';
-      if (root.dataset.cursor !== state) root.dataset.cursor = state;
-    },
-    { passive: true },
-  );
-  document.addEventListener('pointerleave', () => delete root.dataset.cursor);
-}
-
 /* ───────────────────────── Magnet-Buttons */
 function initMagnetic() {
   if (!finePointer || reduced) return;
@@ -220,11 +199,11 @@ function splitReveal(el: HTMLElement, opts: { delay?: number; scroll?: boolean }
       gsap.set(el, { visibility: 'visible' });
       return gsap.from(self.lines, {
         yPercent: 115,
-        duration: 1.25,
-        stagger: 0.09,
+        duration: 0.8,
+        stagger: 0.06,
         ease: EASE,
         delay: opts.delay ?? 0,
-        scrollTrigger: opts.scroll === false ? undefined : { trigger: el, start: 'top 88%', once: true },
+        scrollTrigger: opts.scroll === false ? undefined : { trigger: el, start: 'top 92%', once: true },
       });
     },
   });
@@ -240,10 +219,10 @@ function initReveals() {
     gsap.fromTo(
       $$('[data-fade]', hero),
       { opacity: 0, y: 24 },
-      { opacity: 1, y: 0, duration: 1.2, ease: EASE, stagger: 0.1, delay: 0.55 },
+      { opacity: 1, y: 0, duration: 0.8, ease: EASE, stagger: 0.07, delay: 0.35 },
     );
     const line = $('[data-line]', hero);
-    if (line) gsap.fromTo(line, { scaleX: 0, transformOrigin: '0 50%' }, { scaleX: 1, duration: 1.6, ease: 'expo.inOut', delay: 0.35 });
+    if (line) gsap.fromTo(line, { scaleX: 0, transformOrigin: '0 50%' }, { scaleX: 1, duration: 1.1, ease: 'expo.inOut', delay: 0.2 });
     if (heroSymbol) introSymbol(heroSymbol, 0.3);
 
     // Beim Herausscrollen steigt das Symbol weiter nach oben
@@ -273,10 +252,10 @@ function initReveals() {
     if (el.closest('.hero')) return;
     gsap.from(el, {
       opacity: 0,
-      y: 36,
-      duration: 1.2,
+      y: 24,
+      duration: 0.7,
       ease: EASE,
-      scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+      scrollTrigger: { trigger: el, start: 'top 95%', once: true },
     });
   });
 
@@ -298,8 +277,8 @@ function initReveals() {
   if (tiles.length)
     gsap.from(tiles, {
       clipPath: 'inset(100% 0 0 0)',
-      duration: 1.3,
-      stagger: 0.1,
+      duration: 0.9,
+      stagger: 0.07,
       ease: 'expo.inOut',
       scrollTrigger: { trigger: tiles[0], start: 'top 85%', once: true },
     });
@@ -307,15 +286,15 @@ function initReveals() {
   if (bars.length)
     gsap.from(bars, {
       scaleY: 0,
-      duration: 1.4,
-      stagger: 0.25,
+      duration: 1,
+      stagger: 0.18,
       ease: 'expo.out',
       scrollTrigger: { trigger: bars[0], start: 'top 92%', once: true },
     });
   const bigDot = $('[data-big-dot]');
   if (bigDot)
     gsap
-      .timeline({ scrollTrigger: { trigger: bigDot, start: 'top 85%', once: true }, delay: 0.5 })
+      .timeline({ scrollTrigger: { trigger: bigDot, start: 'top 85%', once: true }, delay: 0.2 })
       .from(bigDot, { y: '-140%', scale: 0.6, duration: 0.55, ease: 'power2.in' })
       .to(bigDot, { scaleY: 0.82, scaleX: 1.12, duration: 0.09, yoyo: true, repeat: 1 })
       .to(bigDot, { y: '-38%', duration: 0.32, ease: 'power2.out' })
@@ -326,9 +305,9 @@ function initReveals() {
   if (services.length)
     gsap.from(services, {
       opacity: 0,
-      y: 40,
-      duration: 1.1,
-      stagger: 0.08,
+      y: 24,
+      duration: 0.7,
+      stagger: 0.05,
       ease: EASE,
       scrollTrigger: { trigger: services[0], start: 'top 88%', once: true },
     });
@@ -338,7 +317,7 @@ function initReveals() {
   if (portrait)
     gsap.from(portrait, {
       clipPath: 'inset(100% 0 0 0)',
-      duration: 1.6,
+      duration: 1.1,
       ease: 'expo.inOut',
       scrollTrigger: { trigger: portrait, start: 'top 85%', once: true },
     });
@@ -376,24 +355,31 @@ function initProcess() {
     setActive(2);
     return;
   }
-  const s = hideSymbol(svg);
-  // 01 Idee (Kreis) → 02 Richtung (linker Strich + Diagonalen) → 03 Ziel (rechter Strich steigt)
+  const dot = svg.querySelector<SVGPathElement>('[data-seg="dot"]')!;
+  const fill = svg.querySelector<SVGRectElement>('[data-seg="fill"]')!;
+  // Die beleuchtete Fläche endet immer genau unter dem Kreis (Mittelpunkt Ruhelage: x 20.25).
+  gsap.set(dot, { x: 0, y: 0, scale: 0, transformOrigin: '50% 50%' });
+  gsap.set(fill, { attr: { width: 0 } });
+  // 01 Idee: Kreis erscheint · 02 Richtung: setzt auf, gleitet ins Tal, steigt das M hinauf · 03 Ziel: oben, dann zurück an seinen Platz
   gsap
     .timeline({
+      defaults: { ease: 'none' },
       scrollTrigger: {
         trigger: list,
         start: 'top 65%',
         end: 'bottom 70%',
-        scrub: 0.6,
-        onUpdate: (st) => setActive(st.progress < 0.3 ? 0 : st.progress < 0.64 ? 1 : 2),
+        scrub: 0.5,
+        onUpdate: (st) => setActive(st.progress < 0.3 ? 0 : st.progress < 0.62 ? 1 : 2),
       },
     })
-    .to(s.dot, { scale: 1, duration: 0.14, ease: 'back.out(2)' })
-    .to(s.left, { scaleY: 1, duration: 0.14, ease: 'none' }, 0.16)
-    .to(s.dot, { motionPath: { path: DOT.path.down, curviness: 0.6 }, duration: 0.3, ease: 'power1.in' }, 0.3)
-    .to(s.v, { strokeDashoffset: 0, duration: 0.28, ease: 'none' }, 0.3)
-    .to(s.right, { scaleY: 1, duration: 0.3, ease: 'power1.out' }, 0.62)
-    .to(s.dot, { motionPath: { path: DOT.path.up, curviness: 0.7 }, duration: 0.3, ease: 'power1.out' }, 0.64);
+    .to(dot, { scale: 1, duration: 0.12, ease: 'power2.out' })
+    .to(dot, { y: DOT.onStem.y, duration: 0.14, ease: 'power2.in' }, 0.14)
+    .to(fill, { attr: { width: 13.5 }, duration: 0.14 }, 0.14)
+    .to(dot, { motionPath: { path: DOT.path.down, curviness: 0.6 }, duration: 0.26 }, 0.3)
+    .to(fill, { attr: { width: 49.15 - 13.5 }, duration: 0.26 }, 0.3)
+    .to(dot, { motionPath: { path: DOT.path.up, curviness: 0.7 }, duration: 0.28 }, 0.56)
+    .to(fill, { attr: { width: 75 }, duration: 0.28 }, 0.56)
+    .to(dot, { motionPath: { path: DOT.path.home, curviness: 1.3 }, duration: 0.14, ease: 'power1.inOut' }, 0.88);
   setActive(0);
 }
 
@@ -413,7 +399,6 @@ if (reduced) {
     initGrowth(true);
   });
 } else {
-  initCursor();
   initMagnetic();
   document.fonts.ready.then(() => {
     initReveals();

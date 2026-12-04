@@ -34,6 +34,9 @@ const clip = `${id}-clip`;
       <rect x="27" y="0" width="47.6" height="102"></rect>
     </clipPath>
     <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="102" height="102">
+      {/* Scrub: eine einzige Fläche, die dem Kreis von links nach rechts folgt */}
+      {mode === 'scrub' && <rect data-seg="fill" x="13.5" y="0" width="75" height="102" fill="#fff"></rect>}
+      {mode !== 'scrub' && (<>
       <rect data-seg="left" x="13" y="38.5" width="14.25" height="50.5" fill="#fff"></rect>
       <g clip-path={`url(#${clip})`}>
         <path
@@ -46,6 +49,7 @@ const clip = `${id}-clip`;
           pathLength="1"></path>
       </g>
       <rect data-seg="right" x="74.5" y="13" width="14.5" height="76" fill="#fff"></rect>
+      </>)}
     </mask>
   </defs>
   {track && <path class="ascent-track" d={symbol.m} fill="#3a3936"></path>}

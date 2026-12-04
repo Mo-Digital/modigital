@@ -6,10 +6,12 @@
  * FORMULAR-SCHNITTSTELLE
  * - Ohne PUBLIC_FORM_ENDPOINT: Es öffnet sich eine vorausgefüllte E-Mail an info@mo-digital.net.
  * - Mit PUBLIC_FORM_ENDPOINT: POST (multipart/form-data). Felder: name, email, company, message, services[], website (Honeypot).
+ * - Mit PUBLIC_FORM_KEY (Web3Forms-Zugangsschlüssel): Anfragen kommen direkt per E-Mail an.
  */
 import { contactServices, site } from '../content/site';
 import AscentSymbol from './AscentSymbol.astro';
-const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+const formKey = import.meta.env.PUBLIC_FORM_KEY ?? '';
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || (formKey ? 'https://api.web3forms.com/submit' : '');
 const total = 5;
 ---
 
@@ -28,6 +30,15 @@ const total = 5;
       <span class="t-label text-silver"><span data-step-count>01</span> / 0{total}</span>
       <span class="cform-track"><span class="cform-dot" data-progress-dot></span></span>
     </div>
+    {
+      formKey && (
+        <>
+          <input type="hidden" name="access_key" value={formKey} />
+          <input type="hidden" name="subject" value="Neue Anfrage über mo-digital.net" />
+          <input type="hidden" name="from_name" value="MO DIGITAL Website" />
+        </>
+      )
+    }
 
     <ol class="csteps">
       <!-- 1 Name -->
