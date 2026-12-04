@@ -9,19 +9,25 @@ const src = (f) => new URL(`../brand-source/${f}`, import.meta.url);
 const out = (f) => new URL(`../public/${f}`, import.meta.url);
 
 const symbolOnCharcoal = await readFile(src('MO-Digital_Symbol_auf-Charcoal.svg'));
-await writeFile(out('favicon.svg'), symbolOnCharcoal);
+// Browser-Tab: runde Fläche statt Quadrat (Symbol selbst bleibt unverändert), außen transparent
+const square = '<path d="M0 0H195V195H0Z" fill="#1b1b1a"/>';
+if (!symbolOnCharcoal.toString().includes(square)) throw new Error('Hintergrund im Original nicht gefunden');
+const symbolRound = Buffer.from(
+  symbolOnCharcoal.toString().replace(square, '<circle cx="97.5" cy="97.5" r="97.5" fill="#1b1b1a"/>'),
+);
+await writeFile(out('favicon.svg'), symbolRound);
 
 for (const [name, size] of [
   ['apple-touch-icon.png', 180],
   ['icon-192.png', 192],
   ['icon-512.png', 512],
-  ['favicon-32.png', 32],
 ]) {
   await sharp(symbolOnCharcoal, { density: 600 }).resize(size, size).png().toFile(fileURLToPath(out(name)));
 }
 
-// favicon.ico (PNG-in-ICO, 32×32)
-const png32 = await sharp(symbolOnCharcoal, { density: 600 }).resize(32, 32).png().toBuffer();
+await sharp(symbolRound, { density: 600 }).resize(32, 32).png().toFile(fileURLToPath(out('favicon-32.png')));
+// favicon.ico (PNG-in-ICO, 32×32, rund)
+const png32 = await sharp(symbolRound, { density: 600 }).resize(32, 32).png().toBuffer();
 const header = Buffer.alloc(22);
 header.writeUInt16LE(0, 0);
 header.writeUInt16LE(1, 2);
