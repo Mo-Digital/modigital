@@ -70,6 +70,59 @@ const { title, description, heading } = Astro.props;
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
   }
+  .legal-body :global(.legal-intro) {
+    margin-top: 2.5rem;
+    font-size: 1.125rem;
+    color: var(--color-bone);
+    max-width: 60ch;
+  }
+  .legal-body :global(.legal-toc) {
+    margin-top: 2rem;
+    padding: 1.5rem 1.75rem;
+    border: 1px solid var(--color-graphite);
+    border-radius: 1rem;
+  }
+  .legal-body :global(.legal-toc-title) {
+    font-stretch: 75%;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+  }
+  .legal-body :global(.legal-toc ol) {
+    margin-top: 0.75rem;
+    padding-left: 1.4rem;
+    list-style: decimal;
+    columns: 2 16rem;
+    column-gap: 2.5rem;
+  }
+  .legal-body :global(.legal-toc li) {
+    break-inside: avoid;
+    padding-block: 0.15rem;
+  }
+  .legal-body :global(.legal-toc a) {
+    color: var(--color-silver);
+    text-decoration: none;
+  }
+  .legal-body :global(.legal-toc a:hover) {
+    color: var(--color-bone);
+    text-decoration: underline;
+  }
+  .legal-body :global(h2[id]) {
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+  .legal-body :global(strong) {
+    color: var(--color-bone);
+    font-weight: 600;
+  }
+  .legal-body :global(.legal-highlight) {
+    padding-left: 1rem;
+    border-left: 2px solid var(--color-silver);
+  }
+  .legal-body :global(.legal-date) {
+    margin-top: 3.5rem;
+    font-size: 0.875rem;
+  }
   .legal-body :global(.todo) {
     display: inline-block;
     color: var(--color-bone);

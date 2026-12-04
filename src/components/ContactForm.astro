@@ -139,8 +139,8 @@ const calOrigin = (import.meta.env.PUBLIC_CAL_ORIGIN || 'https://cal.com').repla
             <input type="checkbox" name="consent" required aria-required="true" id="cf-consent" />
             <span class="consent-box" aria-hidden="true"></span>
             <span class="text-sm leading-relaxed text-silver">
-              Meine Angaben dürfen zur Bearbeitung der Anfrage genutzt werden
-              (<a href="/datenschutz/" class="link text-bone">Datenschutz</a>).
+              Ich habe die <a href="/datenschutz/" class="link text-bone">Datenschutzhinweise</a> gelesen. Meine Angaben werden
+              zur Bearbeitung meiner Anfrage verarbeitet{formKey ? ' und dafür über den Dienst Web3Forms an mich übermittelt' : ''}.
             </span>
           </label>
           <p class="field-error t-label mt-3" id="cf-consent-err" hidden>Bitte bestätige den Datenschutzhinweis.</p>
@@ -184,8 +184,9 @@ const calOrigin = (import.meta.env.PUBLIC_CAL_ORIGIN || 'https://cal.com').repla
             </a>
           </div>
           <p class="mt-5 text-sm text-silver/80">
-            Der Kalender wird erst nach deinem Klick von Cal.com geladen.{' '}
-            <a class="link" href="/datenschutz/">Datenschutz</a>
+            Mit Klick auf „Termin wählen“ wird der Kalender von Cal.com (USA) geladen. Dabei werden technische Daten sowie
+            dein Name und deine E-Mail-Adresse an Cal.com übertragen.{' '}
+            <a class="link" href="/datenschutz/#termin">Mehr im Datenschutz</a>
           </p>
           <div class="cbook-frame" data-book-frame id="cbook-frame" hidden />
         </div>
