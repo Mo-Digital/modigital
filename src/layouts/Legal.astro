@@ -1,0 +1,71 @@
+---
+import Base from './Base.astro';
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+}
+const { title, description, heading } = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <article class="legal wrap pt-[calc(var(--header-h)+4rem)] pb-28 md:pt-[calc(var(--header-h)+7rem)]">
+    <p class="t-label text-silver"><span class="dot mr-2 align-[0.05em]"></span>Rechtliches</p>
+    <h1 class="t-h1 mt-8">{heading}</h1>
+    <div class="legal-body mt-16 md:mt-24">
+      <slot />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .legal-body {
+    max-width: 68ch;
+    margin-left: auto;
+    margin-right: max(0px, 8vw);
+  }
+  .legal-body :global(h2) {
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-size: clamp(1.3rem, 2vw, 1.8rem);
+    line-height: 1.15;
+    margin-top: 3.5rem;
+    margin-bottom: 1rem;
+  }
+  .legal-body :global(h3) {
+    font-stretch: 75%;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.8rem;
+    margin-top: 2rem;
+    margin-bottom: 0.6rem;
+    color: var(--color-silver);
+  }
+  .legal-body :global(p),
+  .legal-body :global(li) {
+    color: var(--color-silver);
+  }
+  .legal-body :global(p + p) {
+    margin-top: 1rem;
+  }
+  .legal-body :global(ul) {
+    margin-top: 0.75rem;
+    padding-left: 1.2rem;
+    list-style: disc;
+  }
+  .legal-body :global(a) {
+    color: var(--color-bone);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  .legal-body :global(.todo) {
+    display: inline-block;
+    color: var(--color-bone);
+    border: 1px dashed currentColor;
+    border-radius: 6px;
+    padding: 0.1rem 0.5rem;
+  }
+</style>

@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import AscentSymbol from '../components/AscentSymbol.astro';
+---
+
+<Base title="Seite nicht gefunden | MO DIGITAL" description="Diese Seite existiert nicht." noindex>
+  <section class="wrap flex min-h-[100svh] flex-col justify-center pt-[var(--header-h)] pb-16">
+    <AscentSymbol id="nf-symbol" mode="static" class="mb-10 w-28" />
+    <p class="t-label text-silver">Fehler 404</p>
+    <h1 class="t-h1 mt-6 max-w-[14ch]">Hier geht es nicht weiter.</h1>
+    <p class="t-lead mt-8 max-w-[34ch] text-silver">Die Seite existiert nicht oder wurde verschoben. Der Weg nach oben beginnt auf der Startseite.</p>
+    <div class="mt-12"><a href="/" class="btn" data-magnetic><span class="btn-dot" aria-hidden="true"></span>Zur Startseite</a></div>
+  </section>
+</Base>

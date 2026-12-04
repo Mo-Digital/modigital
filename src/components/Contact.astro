@@ -1,0 +1,54 @@
+---
+import ContactForm from './ContactForm.astro';
+import { site } from '../content/site';
+interface Props {
+  as?: 'h1' | 'h2';
+}
+const { as: Tag = 'h2' } = Astro.props;
+---
+
+<section id="kontakt" class="relative section-y" data-theme="dark" aria-labelledby="kontakt-title">
+  <div class="wrap">
+    <p class="t-label text-silver" data-fade><span class="dot mr-2 align-[0.05em]"></span>Kontakt</p>
+    <Tag id="kontakt-title" class="t-h1 mt-8 max-w-[14ch]" data-split>Wo willst du hin?</Tag>
+
+    <div class="mt-16 grid gap-16 md:mt-24 md:grid-cols-12 md:gap-8">
+      <div class="md:col-span-4">
+        <p class="t-lead max-w-[24ch]" data-fade>
+          Erzähl mir davon. Im kostenlosen Erstgespräch klären wir, wie wir dorthin kommen.
+        </p>
+        <ul class="mt-10 space-y-3 text-silver" data-fade>
+          <li class="flex items-center gap-3"><span class="dot" style="width:6px;height:6px"></span>15–30 Minuten, per Video oder Telefon</li>
+          <li class="flex items-center gap-3"><span class="dot" style="width:6px;height:6px"></span>Kostenlos und unverbindlich</li>
+          <li class="flex items-center gap-3"><span class="dot" style="width:6px;height:6px"></span>Direkt mit mir, nicht mit dem Vertrieb</li>
+        </ul>
+
+        <div class="hairline my-12"></div>
+
+        <dl class="space-y-7" data-fade>
+          <div>
+            <dt class="t-label text-silver">E-Mail</dt>
+            <dd class="mt-2 text-xl"><a class="link" href={`mailto:${site.email}`}>{site.email}</a></dd>
+          </div>
+          <div>
+            <dt class="t-label text-silver">Social</dt>
+            <dd class="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-xl">
+              {
+                site.social.map((s) => (
+                  <a class="link" href={s.href} rel="noopener me" target="_blank">
+                    {s.label}
+                    <span class="sr-only"> {s.handle} (öffnet in neuem Tab)</span>
+                  </a>
+                ))
+              }
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="md:col-span-7 md:col-start-6" data-fade>
+        <ContactForm />
+      </div>
+    </div>
+  </div>
+</section>

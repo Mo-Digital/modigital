@@ -1,0 +1,66 @@
+---
+import { logoSvg } from '../lib/brand';
+import { nav, site } from '../content/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="relative overflow-hidden border-t border-graphite pt-20 pb-8 md:pt-28" data-footer>
+  <div class="wrap">
+    <div class="grid gap-14 md:grid-cols-12">
+      <div class="md:col-span-5">
+        <p class="t-h3 max-w-[16ch]">Von hier nach oben.</p>
+        <a href="/kontakt/" class="btn mt-8" data-magnetic>
+          <span class="btn-dot" aria-hidden="true"></span>
+          Kostenloses Erstgespräch
+        </a>
+      </div>
+
+      <nav aria-label="Footer-Navigation" class="md:col-span-2 md:col-start-7">
+        <p class="t-label mb-5 text-silver">Navigation</p>
+        <ul class="space-y-2.5">
+          <li><a href="/" class="link">Start</a></li>
+          {nav.map((n) => <li><a href={n.href} class="link">{n.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="md:col-span-2">
+        <p class="t-label mb-5 text-silver">Kontakt</p>
+        <ul class="space-y-2.5">
+          <li><a href={`mailto:${site.email}`} class="link">{site.email}</a></li>
+          {
+            site.social.map((s) => (
+              <li>
+                <a href={s.href} class="link" rel="noopener me" target="_blank">
+                  {s.label}
+                  <span class="sr-only"> (öffnet in neuem Tab)</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="md:col-span-2">
+        <p class="t-label mb-5 text-silver">Rechtliches</p>
+        <ul class="space-y-2.5">
+          <li><a href="/impressum/" class="link">Impressum</a></li>
+          <li><a href="/datenschutz/" class="link">Datenschutz</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-logo mt-24 md:mt-36" set:html={logoSvg('horizontal-light', { label: 'MO DIGITAL', className: 'block h-auto w-full' })} />
+
+    <div class="t-label mt-10 flex flex-col justify-between gap-3 text-silver sm:flex-row">
+      <p>© {year} MO DIGITAL · {site.owner}</p>
+      <p>Social · Web · Marketing · Brand</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-logo {
+    /* Schutzzone ist in der Originaldatei enthalten */
+    margin-inline: calc(var(--gutter) * -0.15);
+  }
+</style>

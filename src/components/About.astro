@@ -1,0 +1,138 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { principles, site } from '../content/site';
+import AscentSymbol from './AscentSymbol.astro';
+
+// Porträt: einfach eine Datei „portrait.jpg“ (oder .png/.webp) in src/assets/ ablegen.
+const found = import.meta.glob<{ default: ImageMetadata }>('../assets/portrait.{jpg,jpeg,png,webp,avif}', {
+  eager: true,
+});
+const portrait = Object.values(found)[0]?.default;
+---
+
+<section id="haltung" class="relative section-y" data-theme="light" aria-labelledby="haltung-title">
+  <div class="wrap">
+    <div class="grid gap-8 md:grid-cols-12 md:items-end">
+      <p class="t-label md:col-span-3" data-fade><span class="dot mr-2 align-[0.05em]"></span>Haltung</p>
+      <h2 id="haltung-title" class="t-h2 md:col-span-9" data-split>Ein Ansprechpartner. Kein Apparat.</h2>
+    </div>
+
+    <div class="mt-16 grid gap-14 md:mt-24 md:grid-cols-12 md:gap-8">
+      <figure class="portrait md:col-span-5 lg:col-span-4" data-portrait>
+        {
+          portrait ? (
+            <Picture
+              src={portrait}
+              formats={['avif', 'webp']}
+              widths={[480, 720, 960, 1280]}
+              sizes="(min-width: 1024px) 30vw, (min-width: 768px) 40vw, 100vw"
+              alt={`Porträt von ${site.ownerShort}, Gründer von MO DIGITAL`}
+              class="portrait-img"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <div class="portrait-placeholder" role="img" aria-label="Platzhalter für Porträt">
+              <AscentSymbol id="about-symbol" mode="static" class="w-2/5" color="#3a3936" />
+              <span class="placeholder-tag absolute top-4 left-4">Platzhalter · Porträt folgt</span>
+            </div>
+          )
+        }
+        <figcaption class="t-label mt-4 flex justify-between">
+          <span>{site.ownerShort} · Gründer</span>
+          <span>MO DIGITAL</span>
+        </figcaption>
+      </figure>
+
+      <div class="md:col-span-7 md:col-start-6 lg:col-span-7 lg:col-start-6">
+        <p class="t-lead max-w-[30ch]" data-split>
+          Ich bin Mo. Ich habe mich bewusst gegen die klassische Agentur entschieden – für Nähe, Tempo und Verantwortung.
+        </p>
+        <p class="mt-8 max-w-[52ch] text-graphite" data-fade>
+          Keine Warteschleifen, keine wechselnden Junior-Teams, kein Ticketsystem. Von der ersten Idee bis zum
+          laufenden Reporting sprichst du mit mir. Für Selbstständige und Unternehmen, die online sichtbar werden und
+          planbar neue Kundinnen und Kunden gewinnen wollen.
+        </p>
+
+        <ol class="principles mt-14 md:mt-20">
+          {
+            principles.map((p, i) => (
+              <li class="principle" data-fade>
+                <span class="t-label principle-no">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3 class="principle-title">{p.title}</h3>
+                  <p class="mt-2 text-graphite">{p.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .portrait {
+    position: relative;
+  }
+  .portrait-img,
+  .portrait-placeholder {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--color-charcoal);
+  }
+  .portrait :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Schwarz-Weiß mit Charcoal-Duoton */
+    filter: grayscale(1) contrast(1.08) brightness(0.92);
+  }
+  .portrait:has(img)::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    aspect-ratio: 4 / 5;
+    background: linear-gradient(#1b1b1a, #1b1b1a);
+    mix-blend-mode: lighten;
+    opacity: 0.9;
+    pointer-events: none;
+  }
+  .portrait-placeholder {
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: var(--color-silver);
+  }
+  .principles {
+    border-top: 1px solid color-mix(in srgb, var(--color-charcoal) 18%, transparent);
+  }
+  .principle {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    gap: 1rem;
+    padding-block: 1.6rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-charcoal) 18%, transparent);
+  }
+  @media (min-width: 1024px) {
+    .principles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 3rem;
+    }
+  }
+  .principle-no {
+    padding-top: 0.35rem;
+  }
+  .principle-title {
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-size: clamp(1.15rem, 1.5vw, 1.45rem);
+    line-height: 1.15;
+  }
+</style>

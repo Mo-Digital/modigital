@@ -1,0 +1,244 @@
+---
+import { contactServices, site } from '../content/site';
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+---
+
+<!--
+  FORMULAR-SCHNITTSTELLE
+  - Ohne PUBLIC_FORM_ENDPOINT: Es wird eine vorausgefüllte E-Mail an info@mo-digital.net geöffnet (kein Drittanbieter).
+  - Mit PUBLIC_FORM_ENDPOINT: POST (multipart/form-data) an diese URL. Felder: name, email, company, message, services[], website (Honeypot).
+-->
+<form
+  class="cform"
+  data-contact-form
+  data-endpoint={endpoint}
+  data-mailto={site.email}
+  action={endpoint || `mailto:${site.email}`}
+  method="post"
+  enctype={endpoint ? 'multipart/form-data' : 'text/plain'}
+  novalidate
+>
+  <div class="grid gap-x-8 gap-y-9 sm:grid-cols-2">
+    <div class="field">
+      <label for="cf-name" class="t-label">Name <span aria-hidden="true">*</span></label>
+      <input id="cf-name" name="name" type="text" autocomplete="name" required aria-required="true" />
+      <p class="field-error t-label" id="cf-name-err" hidden>Bitte gib deinen Namen an.</p>
+    </div>
+    <div class="field">
+      <label for="cf-email" class="t-label">E-Mail <span aria-hidden="true">*</span></label>
+      <input id="cf-email" name="email" type="email" autocomplete="email" required aria-required="true" />
+      <p class="field-error t-label" id="cf-email-err" hidden>Bitte gib eine gültige E-Mail-Adresse an.</p>
+    </div>
+    <div class="field sm:col-span-2">
+      <label for="cf-company" class="t-label">Unternehmen</label>
+      <input id="cf-company" name="company" type="text" autocomplete="organization" />
+    </div>
+
+    <fieldset class="sm:col-span-2">
+      <legend class="t-label mb-5">Wobei kann ich helfen?</legend>
+      <div class="chips">
+        {
+          contactServices.map((s, i) => (
+            <label class="chip">
+              <input type="checkbox" name="services" value={s} id={`cf-s-${i}`} />
+              <span class="chip-ui">
+                <span class="chip-dot" aria-hidden="true" />
+                {s}
+              </span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <div class="field sm:col-span-2">
+      <label for="cf-message" class="t-label">Dein Anliegen <span aria-hidden="true">*</span></label>
+      <textarea id="cf-message" name="message" rows="4" required aria-required="true"></textarea>
+      <p class="field-error t-label" id="cf-message-err" hidden>Erzähl mir kurz, worum es geht.</p>
+    </div>
+
+    <div class="hp" aria-hidden="true">
+      <label for="cf-website">Website</label>
+      <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="sm:col-span-2">
+      <label class="consent">
+        <input type="checkbox" name="consent" required aria-required="true" id="cf-consent" />
+        <span class="consent-box" aria-hidden="true"></span>
+        <span class="text-sm leading-relaxed text-silver">
+          Ich bin einverstanden, dass meine Angaben zur Bearbeitung meiner Anfrage verwendet werden. Details in der
+          <a href="/datenschutz/" class="link text-bone">Datenschutzerklärung</a>. <span aria-hidden="true">*</span>
+        </span>
+      </label>
+      <p class="field-error t-label" id="cf-consent-err" hidden>Bitte bestätige den Datenschutzhinweis.</p>
+    </div>
+  </div>
+
+  <div class="mt-12 flex flex-wrap items-center gap-6">
+    <button type="submit" class="btn" data-magnetic data-submit>
+      <span class="btn-dot" aria-hidden="true"></span>
+      <span data-submit-label>Anfrage senden</span>
+    </button>
+    <p class="t-label text-silver">* Pflichtfeld</p>
+  </div>
+  <p class="form-status mt-6" role="status" aria-live="polite" data-form-status></p>
+</form>
+
+<style>
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .field label {
+    color: var(--color-silver);
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-graphite);
+    padding: 0.4rem 0 0.85rem;
+    font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+    color: var(--color-bone);
+    border-radius: 0;
+    transition: border-color 0.4s;
+    resize: vertical;
+  }
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-bottom-color: var(--color-bone);
+  }
+  .field input:focus-visible,
+  .field textarea:focus-visible {
+    box-shadow: 0 1px 0 0 var(--color-bone);
+  }
+  .field [aria-invalid='true'] {
+    border-bottom-color: var(--color-silver);
+    border-bottom-style: dashed;
+  }
+  .field-error {
+    color: var(--color-bone);
+  }
+  .field-error::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 9px;
+    background: currentColor;
+    margin-right: 0.5rem;
+    vertical-align: 0.1em;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .chip-ui {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1.1rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--color-graphite);
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition:
+      background-color 0.4s var(--ease-ascent),
+      color 0.4s,
+      box-shadow 0.4s;
+  }
+  .chip-ui:hover {
+    box-shadow: inset 0 0 0 1px var(--color-silver);
+  }
+  .chip-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9px;
+    box-shadow: inset 0 0 0 1px currentColor;
+    transition: background-color 0.3s;
+  }
+  .chip input:checked + .chip-ui {
+    background: var(--color-bone);
+    color: var(--color-charcoal);
+    box-shadow: none;
+  }
+  .chip input:checked + .chip-ui .chip-dot {
+    background: currentColor;
+  }
+  .chip input:focus-visible + .chip-ui {
+    outline: 2px solid var(--color-silver);
+    outline-offset: 3px;
+  }
+  .consent {
+    display: grid;
+    grid-template-columns: 1.4rem 1fr;
+    gap: 0.9rem;
+    align-items: start;
+    cursor: pointer;
+  }
+  .consent input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .consent-box {
+    width: 1.4rem;
+    height: 1.4rem;
+    margin-top: 0.1rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--color-silver);
+    display: grid;
+    place-items: center;
+  }
+  .consent-box::after {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 99px;
+    background: var(--color-bone);
+    transform: scale(0);
+    transition: transform 0.4s var(--ease-ascent);
+  }
+  .consent input:checked + .consent-box::after {
+    transform: scale(1);
+  }
+  .consent input:focus-visible + .consent-box {
+    outline: 2px solid var(--color-silver);
+    outline-offset: 3px;
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  /* Ladeindikator: der Kreis pulsiert / steigt */
+  :global([data-submit][aria-busy='true']) .btn-dot {
+    animation: dot-rise 0.9s var(--ease-in-out-ascent) infinite;
+  }
+  @keyframes dot-rise {
+    0%,
+    100% {
+      transform: translateY(0.2rem);
+    }
+    50% {
+      transform: translateY(-0.35rem);
+    }
+  }
+  .form-status:empty {
+    display: none;
+  }
+</style>

@@ -1,0 +1,220 @@
+---
+import { services } from '../content/site';
+---
+
+<section id="leistungen" class="relative section-y" data-theme="dark" aria-labelledby="leistungen-title">
+  <div class="wrap">
+    <div class="grid gap-8 md:grid-cols-12 md:items-end">
+      <p class="t-label text-silver md:col-span-3" data-fade>
+        <span class="dot mr-2 align-[0.05em]"></span>Leistungen
+      </p>
+      <h2 id="leistungen-title" class="t-h2 md:col-span-9" data-split>Fünf Disziplinen. Ein Ziel.</h2>
+    </div>
+
+    <ul class="services mt-16 md:mt-24" data-services>
+      {
+        services.map((s, i) => (
+          <li class="service" data-service>
+            <h3>
+              <button
+                type="button"
+                class="service-head"
+                aria-expanded={i === 0 ? 'true' : 'false'}
+                aria-controls={`service-panel-${s.no}`}
+                id={`service-btn-${s.no}`}
+                data-service-btn
+              >
+                <span class="service-no t-num" aria-hidden="true">
+                  {s.no}
+                </span>
+                <span class="service-title">{s.title}</span>
+                <span class="service-icon" aria-hidden="true">
+                  <i />
+                  <i />
+                </span>
+              </button>
+            </h3>
+            <div
+              id={`service-panel-${s.no}`}
+              class="service-panel"
+              role="region"
+              aria-labelledby={`service-btn-${s.no}`}
+              data-open={i === 0 ? '' : undefined}
+            >
+              <div class="service-panel-inner">
+                <div class="service-body">
+                  <p class="t-h3 max-w-[22ch]">{s.lead}</p>
+                  <p class="mt-5 max-w-[48ch] text-silver">{s.body}</p>
+                  <ul class="service-items">
+                    {s.items.map((it) => (
+                      <li class="t-label flex items-center gap-3">
+                        <span class="dot text-silver" style="width:6px;height:6px" />
+                        {it}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .services {
+    border-top: 1px solid var(--color-graphite);
+  }
+  .service {
+    border-bottom: 1px solid var(--color-graphite);
+    position: relative;
+  }
+  .service::before {
+    /* Fläche steigt beim Hover von unten */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-graphite);
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+    transition: transform 0.7s var(--ease-ascent);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .service:hover::before {
+      transform: scaleY(1);
+    }
+  }
+  .service-head {
+    position: relative;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 3.2rem 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    text-align: left;
+    padding-block: clamp(1.5rem, 3.2vw, 3rem);
+    cursor: pointer;
+  }
+  @media (min-width: 768px) {
+    .service-head {
+      grid-template-columns: minmax(7rem, 17%) 1fr auto;
+      gap: 2rem;
+    }
+  }
+  .service-no {
+    font-size: clamp(1.1rem, 2.4vw, 2.6rem);
+    color: var(--color-silver);
+    transition:
+      color 0.5s var(--ease-ascent),
+      transform 0.7s var(--ease-ascent);
+    display: inline-block;
+  }
+  .service-title {
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    font-size: clamp(1.35rem, 4.1vw, 4.6rem);
+    transition: transform 0.7s var(--ease-ascent);
+  }
+  @media (hover: hover) {
+    .service-head:hover .service-title {
+      transform: translateX(0.6rem);
+    }
+    .service-head:hover .service-no {
+      color: var(--color-bone);
+      transform: translateY(-0.25rem);
+    }
+  }
+  .service-icon {
+    position: relative;
+    width: clamp(2.6rem, 4vw, 3.6rem);
+    aspect-ratio: 1;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--color-graphite);
+    transition:
+      background-color 0.5s var(--ease-ascent),
+      box-shadow 0.5s;
+  }
+  .service-icon i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 34%;
+    height: 1.5px;
+    background: currentColor;
+    transform: translate(-50%, -50%);
+    transition: transform 0.6s var(--ease-ascent);
+  }
+  .service-icon i:last-child {
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+  [aria-expanded='true'] .service-icon {
+    background: var(--color-bone);
+    color: var(--color-charcoal);
+    box-shadow: none;
+  }
+  [aria-expanded='true'] .service-icon i:last-child {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  [aria-expanded='true'] .service-no {
+    color: var(--color-bone);
+  }
+  .service-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.8s var(--ease-ascent);
+  }
+  .service-panel[data-open] {
+    grid-template-rows: 1fr;
+  }
+  .service-panel-inner {
+    overflow: hidden;
+    min-height: 0;
+    visibility: hidden;
+    transition: visibility 0s 0.8s;
+  }
+  .service-panel[data-open] .service-panel-inner {
+    visibility: visible;
+    transition: none;
+  }
+  .service-body {
+    padding: 0 0 clamp(2rem, 4vw, 3.5rem) calc(3.2rem + 1rem);
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition:
+      opacity 0.5s,
+      transform 0.8s var(--ease-ascent);
+  }
+  @media (min-width: 768px) {
+    .service-body {
+      padding-left: calc(17% + 2rem);
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 1rem 4rem;
+    }
+    .service-body > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
+  .service-panel[data-open] .service-body {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.12s;
+  }
+  .service-items {
+    margin-top: 1.75rem;
+    display: grid;
+    gap: 0.9rem;
+  }
+  @media (min-width: 768px) {
+    .service-items {
+      margin-top: 1.25rem;
+      align-self: end;
+    }
+  }
+</style>

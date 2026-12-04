@@ -1,0 +1,88 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { site } from '../content/site';
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+---
+
+<Legal
+  title="Datenschutzerklärung | MO DIGITAL"
+  description="Datenschutzerklärung von MO DIGITAL: welche Daten verarbeitet werden, wofür und welche Rechte du hast."
+  heading="Datenschutz"
+>
+  <p>
+    <span class="todo">Entwurf – vor Veröffentlichung rechtlich prüfen lassen und an Hosting & Formularversand anpassen.</span>
+  </p>
+
+  <h2>1. Verantwortlicher</h2>
+  <p>
+    {site.owner}<br />
+    MO DIGITAL<br />
+    {site.address ? <Fragment set:html={site.address.replace(/\n/g, '<br />')} /> : <span class="todo">Platzhalter: ladungsfähige Anschrift folgt</span>}<br />
+    E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a>
+  </p>
+
+  <h2>2. Das Wichtigste in Kürze</h2>
+  <ul>
+    <li>Keine Tracking- oder Analyse-Tools, keine Werbe-Cookies.</li>
+    <li>Die Schrift (Archivo) wird von diesem Server geladen – keine Verbindung zu Google.</li>
+    <li>Personenbezogene Daten werden nur verarbeitet, wenn du mir schreibst.</li>
+  </ul>
+
+  <h2>3. Hosting und Server-Logfiles</h2>
+  <p>
+    Beim Aufruf dieser Website verarbeitet der Hosting-Anbieter automatisch technisch notwendige Daten (IP-Adresse,
+    Datum und Uhrzeit, aufgerufene Seite, Referrer, Browser und Betriebssystem). Diese Daten sind für die sichere
+    Auslieferung der Website erforderlich und werden nicht mit anderen Datenquellen zusammengeführt. Rechtsgrundlage ist
+    Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren und stabilen Betrieb).
+  </p>
+  <p>
+    Hosting-Anbieter: <span class="todo">Platzhalter: Anbieter, Sitz und Speicherdauer der Logfiles eintragen</span>
+  </p>
+
+  <h2>4. Kontaktformular und E-Mail</h2>
+  <p>
+    Wenn du mir über das Formular oder per E-Mail schreibst, verarbeite ich deine Angaben (Name, E-Mail-Adresse,
+    optional Unternehmen, gewünschte Leistungen und deine Nachricht), um deine Anfrage zu beantworten und ein
+    mögliches Angebot zu erstellen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) sowie
+    Art. 6 Abs. 1 lit. f DSGVO. Die Daten werden gelöscht, sobald die Anfrage abschließend bearbeitet ist und keine
+    gesetzlichen Aufbewahrungspflichten bestehen.
+  </p>
+  {
+    endpoint ? (
+      <p>
+        Das Formular wird an folgende Schnittstelle übertragen: <span class="todo">Platzhalter: Dienst/Server benennen</span>
+      </p>
+    ) : (
+      <p>
+        Das Formular übermittelt keine Daten an einen Server: Es öffnet dein E-Mail-Programm mit einer vorausgefüllten
+        Nachricht. Die Übertragung erfolgt erst, wenn du diese E-Mail selbst absendest.
+      </p>
+    )
+  }
+
+  <h2>5. Cookies und lokale Speicherung</h2>
+  <p>
+    Diese Website setzt keine Cookies und verwendet keine Tracking-Technologien. Sollte sich das ändern, erfolgt dies
+    ausschließlich nach deiner ausdrücklichen Einwilligung (§ 25 TDDDG, Art. 6 Abs. 1 lit. a DSGVO).
+  </p>
+
+  <h2>6. Links zu sozialen Netzwerken</h2>
+  <p>
+    Instagram und TikTok sind lediglich verlinkt, nicht eingebunden. Erst wenn du einen Link anklickst, wirst du zum
+    jeweiligen Anbieter weitergeleitet; dort gelten dessen Datenschutzbestimmungen.
+  </p>
+
+  <h2>7. Deine Rechte</h2>
+  <p>
+    Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der
+    Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21). Eine erteilte Einwilligung kannst
+    du jederzeit mit Wirkung für die Zukunft widerrufen. Außerdem hast du das Recht, dich bei einer
+    Datenschutz-Aufsichtsbehörde zu beschweren. Eine formlose E-Mail an
+    <a href={`mailto:${site.email}`}>{site.email}</a> genügt.
+  </p>
+
+  <h2>8. SSL-/TLS-Verschlüsselung</h2>
+  <p>Diese Website nutzt aus Sicherheitsgründen eine SSL-/TLS-Verschlüsselung (erkennbar an „https://“).</p>
+
+  <p class="mt-12">Stand: Dezember 2026</p>
+</Legal>

@@ -1,0 +1,56 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { site } from '../content/site';
+---
+
+<Legal title="Impressum | MO DIGITAL" description="Impressum und Anbieterkennzeichnung von MO DIGITAL." heading="Impressum">
+  <h2>Angaben gemäß § 5 DDG</h2>
+  <p>
+    {site.owner}<br />
+    MO DIGITAL<br />
+    {site.address ? <Fragment set:html={site.address.replace(/\n/g, '<br />')} /> : <span class="todo">Platzhalter: ladungsfähige Anschrift folgt</span>}
+  </p>
+
+  <h2>Kontakt</h2>
+  <p>E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+
+  <h2>Umsatzsteuer</h2>
+  <p>Eine Umsatzsteuer-Identifikationsnummer wird nicht geführt.</p>
+
+  <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+  <p>
+    {site.owner}<br />
+    {site.address ? <Fragment set:html={site.address.replace(/\n/g, '<br />')} /> : <span class="todo">Platzhalter: Anschrift wie oben</span>}
+  </p>
+
+  <h2>Verbraucherstreitbeilegung</h2>
+  <p>
+    Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle
+    teilzunehmen.
+  </p>
+
+  <h2>Haftung für Inhalte</h2>
+  <p>
+    Als Diensteanbieter bin ich gemäß § 7 Abs. 1 DDG für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen
+    verantwortlich. Nach §§ 8 bis 10 DDG bin ich als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder
+    gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige
+    Tätigkeit hinweisen. Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen
+    Gesetzen bleiben hiervon unberührt. Eine Haftung ist erst ab dem Zeitpunkt der Kenntnis einer konkreten
+    Rechtsverletzung möglich. Bei Bekanntwerden entsprechender Rechtsverletzungen entferne ich diese Inhalte umgehend.
+  </p>
+
+  <h2>Haftung für Links</h2>
+  <p>
+    Diese Website enthält Links zu externen Websites Dritter, auf deren Inhalte ich keinen Einfluss habe. Für diese
+    fremden Inhalte übernehme ich keine Gewähr; verantwortlich ist stets der jeweilige Anbieter oder Betreiber der
+    Seiten. Die verlinkten Seiten wurden zum Zeitpunkt der Verlinkung auf mögliche Rechtsverstöße überprüft. Bei
+    Bekanntwerden von Rechtsverletzungen entferne ich derartige Links umgehend.
+  </p>
+
+  <h2>Urheberrecht</h2>
+  <p>
+    Die Inhalte und Werke auf dieser Website, insbesondere Texte, Logo und Gestaltung, unterliegen dem deutschen
+    Urheberrecht. Vervielfältigung, Bearbeitung und Verbreitung außerhalb der Grenzen des Urheberrechts bedürfen der
+    schriftlichen Zustimmung. Die verwendete Schrift Archivo steht unter der SIL Open Font License.
+  </p>
+</Legal>

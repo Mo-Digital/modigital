@@ -1,0 +1,218 @@
+---
+import { logoSvg } from '../lib/brand';
+import { nav } from '../content/site';
+const path = Astro.url.pathname;
+---
+
+<a href="#main" class="sr-only-focusable btn fixed top-3 left-3 z-[100]">Zum Inhalt springen</a>
+
+<header class="site-header" data-header data-on="dark">
+  <div class="wrap flex h-[var(--header-h)] items-center justify-between gap-6">
+    <a href="/" class="logo-link relative block w-[8.75rem] shrink-0 sm:w-[10.5rem]" aria-label="MO DIGITAL – Startseite">
+      <span class="logo logo--light" set:html={logoSvg('horizontal-light', { className: 'block h-auto w-full' })} />
+      <span class="logo logo--dark" set:html={logoSvg('horizontal-dark', { className: 'block h-auto w-full' })} />
+    </a>
+
+    <nav aria-label="Hauptnavigation" class="hidden lg:block">
+      <ul class="flex items-center gap-9">
+        {
+          nav.slice(0, 4).map((item) => (
+            <li>
+              <a href={item.href} class="nav-link t-label">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a href="/kontakt/" class="btn header-cta hidden sm:inline-flex" data-magnetic aria-current={path === '/kontakt/' ? 'page' : undefined}>
+        <span class="btn-dot" aria-hidden="true"></span>
+        Erstgespräch
+      </a>
+      <button
+        type="button"
+        class="menu-btn lg:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
+      >
+        <span class="sr-only">Menü öffnen</span>
+        <span class="menu-lines" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="mobile-menu" class="mobile-menu" data-menu hidden>
+  <nav aria-label="Mobile Navigation" class="wrap flex h-full flex-col justify-between pt-[calc(var(--header-h)+2rem)] pb-10">
+    <ul class="space-y-1">
+      {
+        nav.map((item, i) => (
+          <li class="overflow-hidden">
+            <a href={item.href} class="menu-item t-h1 flex items-baseline gap-4" data-menu-link>
+              <span class="t-label text-silver">{String(i + 1).padStart(2, '0')}</span>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="space-y-6">
+      <a href="/kontakt/" class="btn" data-menu-link>
+        <span class="btn-dot" aria-hidden="true"></span>
+        Kostenloses Erstgespräch
+      </a>
+      <p class="t-label text-silver">info@mo-digital.net</p>
+    </div>
+  </nav>
+</div>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    transition:
+      transform 0.7s var(--ease-ascent),
+      background-color 0.5s var(--ease-ascent),
+      color 0.5s var(--ease-ascent);
+    color: var(--color-bone);
+  }
+  .site-header::after {
+    content: '';
+    position: absolute;
+    inset: auto var(--gutter) 0;
+    height: 1px;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .site-header[data-scrolled] {
+    background: color-mix(in srgb, var(--color-charcoal) 88%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .site-header[data-scrolled][data-on='light'] {
+    background: color-mix(in srgb, var(--color-bone) 90%, transparent);
+    color: var(--color-charcoal);
+  }
+  .site-header[data-hidden] {
+    transform: translateY(-100%);
+  }
+  .logo {
+    display: block;
+    transition: opacity 0.5s var(--ease-ascent);
+  }
+  .logo--dark {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  .site-header[data-on='light'] .logo--light {
+    opacity: 0;
+  }
+  .site-header[data-on='light'] .logo--dark {
+    opacity: 1;
+  }
+  .nav-link {
+    position: relative;
+    padding-block: 0.5rem;
+  }
+  .nav-link::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -0.2rem;
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: currentColor;
+    transform: translate(-50%, 6px) scale(0);
+    transition: transform 0.5s var(--ease-ascent);
+  }
+  .nav-link:hover::before,
+  .nav-link[aria-current]::before {
+    transform: translate(-50%, 0) scale(1);
+  }
+  .header-cta {
+    padding: 0.8rem 1.15rem 0.8rem 1rem;
+    font-size: 0.74rem;
+  }
+  .site-header[data-on='light'] .header-cta {
+    --btn-bg: var(--color-charcoal);
+    --btn-fg: var(--color-bone);
+  }
+  .site-header[data-on='light'] .header-cta::before {
+    background: var(--color-graphite);
+  }
+  .menu-btn {
+    width: 2.9rem;
+    height: 2.9rem;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+  @media (min-width: 1024px) {
+    .menu-btn {
+      display: none;
+    }
+  }
+  .menu-lines {
+    position: relative;
+    width: 1.1rem;
+    height: 0.6rem;
+  }
+  .menu-lines i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.5s var(--ease-ascent);
+  }
+  .menu-lines i:first-child {
+    top: 0;
+  }
+  .menu-lines i:last-child {
+    bottom: 0;
+    left: 35%;
+  }
+  [aria-expanded='true'] .menu-lines i:first-child {
+    transform: translateY(0.27rem) rotate(45deg);
+  }
+  [aria-expanded='true'] .menu-lines i:last-child {
+    left: 0;
+    transform: translateY(-0.27rem) rotate(-45deg);
+  }
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: var(--color-charcoal);
+    color: var(--color-bone);
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.8s var(--ease-in-out-ascent);
+  }
+  .mobile-menu[data-open] {
+    clip-path: inset(0 0 0 0);
+  }
+  .menu-item {
+    font-size: clamp(2.3rem, 11vw, 4.5rem);
+    padding-block: 0.15em;
+  }
+  :global(html[data-menu-open]) .site-header {
+    background: transparent !important;
+    color: var(--color-bone) !important;
+    transform: none;
+  }
+  :global(html[data-menu-open]) .logo--light {
+    opacity: 1 !important;
+  }
+  :global(html[data-menu-open]) .logo--dark {
+    opacity: 0 !important;
+  }
+</style>

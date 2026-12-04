@@ -1,0 +1,74 @@
+---
+import AscentSymbol from './AscentSymbol.astro';
+---
+
+<section class="hero relative flex min-h-[100svh] flex-col overflow-hidden" data-theme="dark" aria-labelledby="hero-title">
+  <div class="wrap relative flex flex-1 flex-col pt-[calc(var(--header-h)+1.5rem)] pb-8 md:pb-12">
+    <div class="t-label flex justify-between gap-6 text-silver" data-fade>
+      <p>Digitalagentur</p>
+      <p class="hidden sm:block">Social · Web · Marketing · Brand</p>
+    </div>
+
+    <div class="hero-symbol-wrap" data-hero-symbol>
+      <AscentSymbol id="hero-symbol" mode="intro" class="hero-symbol" />
+    </div>
+
+    <div class="mt-auto">
+      <h1 id="hero-title" class="t-display hero-title" data-split data-split-delay="0.15">
+        Von hier<br />nach oben.
+      </h1>
+
+      <div class="hairline mt-10 md:mt-14" data-line></div>
+
+      <div class="mt-7 grid items-end gap-8 md:mt-9 md:grid-cols-12">
+        <p class="t-lead max-w-[30ch] text-bone md:col-span-6 lg:col-span-5" data-fade>
+          Social Media, Websites und Strategie für Unternehmen, die wachsen wollen. Persönlich betreut, präzise umgesetzt.
+        </p>
+        <div class="flex flex-wrap items-center gap-x-8 gap-y-5 md:col-span-6 md:justify-end lg:col-span-7" data-fade>
+          <a href="/kontakt/" class="btn" data-magnetic>
+            <span class="btn-dot" aria-hidden="true"></span>
+            Kostenloses Erstgespräch
+          </a>
+          <p class="t-label text-silver">15–30 Min · kostenlos · unverbindlich</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-symbol-wrap {
+    position: absolute;
+    right: var(--gutter);
+    top: calc(var(--header-h) + 3.5rem);
+    width: clamp(9rem, 44vw, 30rem);
+    aspect-ratio: 1;
+    pointer-events: none;
+  }
+  /* Schutzzone ist im viewBox des Originals enthalten (13,5 von 102) */
+  .hero-symbol-wrap :global(svg) {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  @media (min-width: 768px) {
+    .hero-symbol-wrap {
+      top: calc(var(--header-h) + 0.75rem);
+      width: clamp(9rem, 25vw, 34rem);
+    }
+  }
+  @media (max-height: 760px) and (min-width: 768px) {
+    .hero-symbol-wrap {
+      width: clamp(7.5rem, 20vw, 26rem);
+    }
+  }
+  :global(.js-motion) .hero [data-fade] {
+    opacity: 0;
+  }
+  :global(.js-motion.motion-failsafe) .hero [data-fade] {
+    opacity: 1;
+  }
+  .hero-title {
+    font-size: clamp(2.7rem, 12.6vw, 13.5rem);
+  }
+</style>

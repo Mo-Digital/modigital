@@ -1,0 +1,55 @@
+---
+/**
+ * Das Original-Symbol, über Masken „aufgezeichnet“.
+ * Die sichtbare Form ist immer der unveränderte Originalpfad – animiert wird nur,
+ * WELCHER Teil davon sichtbar ist:
+ *   1. linker Strich steigt   2. Diagonalen zeichnen sich   3. rechter Strich steigt höher   4. Kreis setzt
+ * Ohne JS / bei reduzierter Bewegung ist das Symbol vollständig sichtbar.
+ */
+import { symbol } from '../lib/brand';
+
+interface Props {
+  id: string;
+  mode?: 'intro' | 'scrub' | 'static';
+  /** Zeigt die volle Form als dezente Spur (Graphite) unter der Animation */
+  track?: boolean;
+  class?: string;
+  color?: string;
+}
+const { id, mode = 'intro', track = false, class: cls = '', color = '#c9c4ba' } = Astro.props;
+const mask = `${id}-mask`;
+const clip = `${id}-clip`;
+---
+
+<svg
+  viewBox={symbol.viewBox}
+  class={`ascent ${cls}`}
+  data-ascent={mode}
+  aria-hidden="true"
+  focusable="false"
+  overflow="visible"
+>
+  <defs>
+    <clipPath id={clip} clipPathUnits="userSpaceOnUse">
+      <rect x="27" y="0" width="47.6" height="102"></rect>
+    </clipPath>
+    <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="102" height="102">
+      <rect data-seg="left" x="13" y="38.5" width="14.25" height="50.5" fill="#fff"></rect>
+      <g clip-path={`url(#${clip})`}>
+        <path
+          data-seg="v"
+          d="M22 41 L52 79 L80 17"
+          fill="none"
+          stroke="#fff"
+          stroke-width="30"
+          stroke-linejoin="round"
+          pathLength="1"></path>
+      </g>
+      <rect data-seg="right" x="74.5" y="13" width="14.5" height="76" fill="#fff"></rect>
+    </mask>
+  </defs>
+  {track && <path class="ascent-track" d={symbol.m} fill="#3a3936"></path>}
+  {track && <path class="ascent-track" d={symbol.circle} fill="#3a3936"></path>}
+  <path d={symbol.m} fill={color} mask={`url(#${mask})`}></path>
+  <path data-seg="dot" d={symbol.circle} fill={color}></path>
+</svg>

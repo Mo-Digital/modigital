@@ -1,0 +1,187 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../content/site';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  /** Theme der ersten Sektion (für die Kopfzeile) */
+  schema?: boolean;
+}
+const { title, description, noindex = false, schema = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const ogImage = new URL('/og-image.png', site.url).href;
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  '@id': `${site.url}/#organization`,
+  name: 'MO DIGITAL',
+  url: `${site.url}/`,
+  logo: `${site.url}/brand/MO-Digital_Logo-Horizontal_auf-Charcoal.svg`,
+  image: ogImage,
+  email: site.email,
+  description:
+    'Digitalagentur für Social Media Management, Webdesign & Entwicklung, Digital Marketing sowie Branding & digitale Strategie – persönlich betreut.',
+  founder: { '@type': 'Person', name: site.owner },
+  areaServed: site.region ? [site.region, 'DE'] : 'DE',
+  ...(site.address ? { address: site.address } : {}),
+  knowsLanguage: 'de',
+  sameAs: site.social.map((s) => s.href),
+  makesOffer: [
+    'Social Media Management',
+    'Webdesign & Entwicklung',
+    'Digital Marketing',
+    'Branding & Digitale Strategie',
+    'Kreative Digitallösungen',
+  ].map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })),
+};
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#1B1B1A" />
+    <meta name="color-scheme" content="dark light" />
+
+    <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="MO DIGITAL" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="MO DIGITAL Logo auf Charcoal" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+
+    <script is:inline>
+      // Motion nur aktivieren, wenn erlaubt. Failsafe: Inhalte nach 2,5 s immer sichtbar.
+      (function () {
+        var d = document.documentElement;
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          d.classList.add('js-motion');
+          setTimeout(function () {
+            if (!d.classList.contains('motion-ready')) d.classList.add('motion-failsafe');
+          }, 2500);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+
+    <!-- Der Kreis: Scroll-Fortschritt (steigt nach oben) -->
+    <div class="progress" aria-hidden="true">
+      <span class="progress-track"></span>
+      <span class="progress-fill" data-progress-fill></span>
+      <span class="progress-dot" data-progress-dot></span>
+    </div>
+    <!-- Der Kreis: Cursor-Follower -->
+    <div class="cursor" data-cursor aria-hidden="true"><span></span></div>
+
+    <script>
+      import '../scripts/main';
+    </script>
+
+    <style>
+      .progress {
+        position: fixed;
+        right: clamp(0.6rem, 1.4vw, 1.5rem);
+        top: 50%;
+        height: 26vh;
+        width: 9px;
+        transform: translateY(-50%);
+        z-index: 50;
+        pointer-events: none;
+        mix-blend-mode: difference;
+        display: none;
+      }
+      @media (min-width: 768px) {
+        .progress {
+          display: block;
+        }
+      }
+      .progress-track,
+      .progress-fill {
+        position: absolute;
+        left: 4px;
+        width: 1px;
+        top: 0;
+        bottom: 0;
+        background: #3a3936;
+      }
+      .progress-fill {
+        background: #c9c4ba;
+        transform-origin: 50% 100%;
+        transform: scaleY(var(--p, 0));
+      }
+      .progress-dot {
+        position: absolute;
+        left: 0;
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: #c9c4ba;
+        bottom: 0;
+        transform: translateY(calc(var(--p, 0) * -26vh + 4.5px));
+      }
+      .cursor {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 90;
+        pointer-events: none;
+        opacity: 0;
+        mix-blend-mode: difference;
+        transition: opacity 0.4s;
+      }
+      .cursor span {
+        display: block;
+        width: 12px;
+        height: 12px;
+        margin: -6px 0 0 -6px;
+        border-radius: 999px;
+        background: #eeebe5;
+        transition:
+          transform 0.5s var(--ease-ascent),
+          opacity 0.3s;
+      }
+      :global(html[data-cursor='hover']) .cursor span {
+        transform: scale(4.2);
+      }
+      :global(html[data-cursor='text']) .cursor span {
+        transform: scale(0.5);
+      }
+      :global(html[data-cursor='on']) .cursor,
+      :global(html[data-cursor='hover']) .cursor,
+      :global(html[data-cursor='text']) .cursor {
+        opacity: 1;
+      }
+    </style>
+  </body>
+</html>

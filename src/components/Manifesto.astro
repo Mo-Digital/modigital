@@ -1,0 +1,45 @@
+---
+import { symbol } from '../lib/brand';
+---
+
+<section class="manifesto relative overflow-hidden section-y" data-theme="dark" aria-labelledby="manifesto-title">
+  <!-- Der rechte Strich des Originalsymbols, stark angeschnitten – steigt beim Scrollen -->
+  <svg class="giant-stroke" viewBox="0 0 102 102" aria-hidden="true" focusable="false" data-rise>
+    <path d={symbol.m} fill="#3a3936"></path>
+  </svg>
+
+  <div class="wrap relative grid gap-12 md:grid-cols-12">
+    <p class="t-label text-silver md:col-span-3" data-fade>
+      <span class="dot mr-2 align-[0.05em] text-silver"></span>Haltung in einem Zeichen
+    </p>
+    <div class="md:col-span-8 lg:col-span-7">
+      <h2 id="manifesto-title" class="t-h2" data-split>Wachstum ist kein Zufall. Es ist eine Richtung.</h2>
+      <p class="t-lead mt-10 max-w-[38ch] text-silver md:mt-14" data-split>
+        Der linke Strich des M ist dein Ausgangspunkt. Der rechte – ein Drittel höher – ist dein Ziel. Dazwischen liegt
+        die Arbeit: eine klare Strategie, starke Inhalte und ein Auftritt, der Vertrauen schafft.
+      </p>
+      <p class="mt-8 max-w-[52ch] text-silver" data-fade>
+        Und darüber der Kreis: die Idee, die die Richtung vorgibt. Insight vor Umsetzung – so arbeite ich bei jedem Projekt.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .giant-stroke {
+    /* Original-Symbol stark vergrößert und angeschnitten: Diagonale + steigender rechter Strich */
+    position: absolute;
+    width: clamp(36rem, 95vw, 120rem);
+    aspect-ratio: 1;
+    right: -66%;
+    top: 52%;
+    pointer-events: none;
+  }
+  @media (min-width: 768px) {
+    .giant-stroke {
+      width: 70vw;
+      right: -34%;
+      top: 2%;
+    }
+  }
+</style>

@@ -1,0 +1,138 @@
+---
+import { steps } from '../content/site';
+import AscentSymbol from './AscentSymbol.astro';
+---
+
+<section id="ablauf" class="relative section-y" data-theme="dark" aria-labelledby="ablauf-title" data-process>
+  <div class="wrap">
+    <div class="grid gap-8 md:grid-cols-12 md:items-end">
+      <p class="t-label text-silver md:col-span-3" data-fade><span class="dot mr-2 align-[0.05em]"></span>Ablauf</p>
+      <h2 id="ablauf-title" class="t-h2 md:col-span-9" data-split>Drei Schritte nach oben.</h2>
+    </div>
+
+    <div class="process mt-14 md:mt-24">
+      <div class="process-visual" aria-hidden="true">
+        <div class="process-sticky">
+          <AscentSymbol id="process-symbol" mode="scrub" track class="process-symbol" />
+          <div class="process-legend t-label text-silver">
+            <span data-legend="0">Idee</span>
+            <span data-legend="1">Richtung</span>
+            <span data-legend="2">Ziel</span>
+          </div>
+        </div>
+      </div>
+
+      <ol class="process-steps">
+        {
+          steps.map((s, i) => (
+            <li class="step" data-step={i}>
+              <div class="step-head">
+                <span class="step-no t-num">{s.no}</span>
+                <span class="t-label step-meta text-silver">{s.meta}</span>
+              </div>
+              <h3 class="t-h2 step-title">{s.title}</h3>
+              <p class="t-lead mt-6 max-w-[30ch] text-silver">{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="mt-10 flex flex-wrap items-center gap-6 md:mt-4 md:pl-[50%]" data-fade>
+      <a href="/kontakt/" class="btn" data-magnetic>
+        <span class="btn-dot" aria-hidden="true"></span>
+        Schritt 01 starten
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .process {
+    display: grid;
+    gap: 2rem;
+  }
+  .process-visual {
+    position: relative;
+  }
+  .process-sticky {
+    position: sticky;
+    top: calc(var(--header-h) + 1rem);
+    z-index: 1;
+    background: var(--color-charcoal);
+    padding-block: 0.5rem 1rem;
+    display: flex;
+    align-items: end;
+    gap: 1.25rem;
+  }
+  :global(.process-symbol) {
+    width: 6.5rem;
+    height: 6.5rem;
+    flex: none;
+    /* Schutzzone des Originals bleibt erhalten */
+  }
+  .process-legend {
+    display: flex;
+    gap: 1rem;
+    padding-bottom: 1.1rem;
+  }
+  .process-legend span {
+    transition: color 0.4s;
+  }
+  .process-legend span[data-active] {
+    color: var(--color-bone);
+  }
+  .step {
+    padding-block: 2.5rem 3.5rem;
+    border-top: 1px solid var(--color-graphite);
+  }
+  .step-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .step-no {
+    font-size: clamp(1.1rem, 2vw, 2rem);
+    color: var(--color-silver);
+    transition: color 0.4s;
+  }
+  .step[data-active] .step-no {
+    color: var(--color-bone);
+  }
+  .step-title {
+    font-size: clamp(2rem, 4.6vw, 5.25rem);
+  }
+
+  @media (min-width: 768px) {
+    .process {
+      grid-template-columns: 1fr 1fr;
+      gap: 4vw;
+    }
+    .process-sticky {
+      top: calc(50vh - min(19vw, 36vh));
+      flex-direction: column;
+      align-items: flex-start;
+      background: none;
+      padding: 0;
+    }
+    :global(.process-symbol) {
+      width: min(38vw, 72vh);
+      height: min(38vw, 72vh);
+      margin-left: -3.5%;
+    }
+    .process-legend {
+      padding: 0;
+      margin-top: 1rem;
+      gap: 2rem;
+    }
+    .step {
+      min-height: 72vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-block: 4rem;
+    }
+  }
+</style>
