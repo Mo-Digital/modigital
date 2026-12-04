@@ -114,16 +114,28 @@ function initServices() {
     const panel = document.getElementById(b.getAttribute('aria-controls')!);
     panel?.toggleAttribute('data-open', open);
   };
-  btns.forEach((b) =>
-    b.addEventListener('click', () => {
-      const open = b.getAttribute('aria-expanded') !== 'true';
-      btns.forEach((o) => o !== b && setOpen(o, false));
-      setOpen(b, open);
-      setTimeout(() => ScrollTrigger.refresh(), 850);
-    }),
-  );
+  let refresh: number | undefined;
+  const only = (b: HTMLButtonElement, open = true) => {
+    btns.forEach((o) => o !== b && setOpen(o, false));
+    setOpen(b, open);
+    window.clearTimeout(refresh);
+    refresh = window.setTimeout(() => ScrollTrigger.refresh(), 850);
+  };
+  btns.forEach((b) => b.addEventListener('click', () => only(b, b.getAttribute('aria-expanded') !== 'true')));
+
+  // Maus: die Disziplin unter dem Zeiger klappt auf, alle anderen zu.
+  // Nur echte Mausbewegung zählt (pointermove) – verschiebt sich das Layout unter dem stehenden Zeiger, passiert nichts.
   if (finePointer) {
-    // Bei Hover vorab öffnen wäre unruhig – stattdessen: Zahl & Fläche reagieren (CSS).
+    let timer: number | undefined;
+    btns.forEach((b) => {
+      const item = b.closest<HTMLElement>('[data-service]')!;
+      item.addEventListener('pointermove', () => {
+        if (b.getAttribute('aria-expanded') === 'true') return window.clearTimeout(timer);
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => only(b), 140);
+      });
+      item.addEventListener('pointerleave', () => window.clearTimeout(timer));
+    });
   }
 }
 
@@ -389,7 +401,13 @@ initMenu();
 initServices();
 initFaq();
 initProgress();
-initContact({ reduced });
+initContact({
+  reduced,
+  scrollTo: (el, offset = 96) => {
+    if (lenis) lenis.scrollTo(el, { offset: -offset, duration: 1 });
+    else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: reduced ? 'auto' : 'smooth' });
+  },
+});
 
 if (reduced) {
   // Alles statisch, nur Zustände setzen

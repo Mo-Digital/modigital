@@ -13,9 +13,9 @@ const portrait = Object.values(found)[0]?.default;
 
 <section id="haltung" class="relative section-y" data-theme="light" aria-labelledby="haltung-title">
   <div class="wrap">
-    <div class="grid gap-8 md:grid-cols-12 md:items-end">
-      <p class="t-label md:col-span-3" data-fade><span class="dot mr-2 align-[0.05em]"></span>Haltung</p>
-      <h2 id="haltung-title" class="t-h2 md:col-span-9" data-split>Ein Ansprechpartner. Kein Apparat.</h2>
+    <div class="grid gap-8 md:grid-cols-12 md:items-start">
+      <p class="t-label md:col-span-3 md:pt-[0.9em]" data-fade><span class="dot mr-2 align-[0.05em]"></span>Haltung</p>
+      <h2 id="haltung-title" class="haltung-title md:col-span-9" data-split>Ein Ansprechpartner.<br />Kein Apparat.</h2>
     </div>
 
     <div class="mt-16 grid gap-14 md:mt-24 md:grid-cols-12 md:gap-8">
@@ -118,13 +118,23 @@ const portrait = Object.values(found)[0]?.default;
     }
   }
   .principle-no {
-    padding-top: 0.35rem;
+    padding-top: 0;
   }
-  .principle-title {
+  .haltung-title {
     font-stretch: 125%;
     font-weight: 800;
     letter-spacing: -0.02em;
-    font-size: clamp(1.3rem, 2.2vw, 2.3rem);
-    line-height: 1.15;
+    line-height: 1;
+    font-size: clamp(1.9rem, 4.6vw, 5.25rem);
+  }
+  .principle {
+    align-items: baseline;
+  }
+  .principle-title {
+    font-stretch: 100%;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-size: clamp(1.15rem, 1.45vw, 1.55rem);
+    line-height: 1.25;
   }
 </style>

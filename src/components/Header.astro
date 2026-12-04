@@ -91,10 +91,10 @@ const path = Astro.url.pathname;
     transition: opacity 0.5s;
   }
   .site-header[data-scrolled] {
-    background: color-mix(in srgb, var(--color-charcoal) 96%, transparent);
+    background: var(--color-charcoal);
   }
   .site-header[data-scrolled][data-on='light'] {
-    background: color-mix(in srgb, var(--color-bone) 97%, transparent);
+    background: var(--color-bone);
     color: var(--color-charcoal);
   }
   .site-header[data-hidden] {

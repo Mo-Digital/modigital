@@ -21,7 +21,10 @@ type Step = {
   summary: () => string;
 };
 
-const firstName = (v: string) => v.trim().split(/\s+/)[0] ?? '';
+const firstName = (v: string) => {
+  const f = v.trim().split(/\s+/)[0] ?? '';
+  return f ? f.charAt(0).toLocaleUpperCase('de-DE') + f.slice(1) : '';
+};
 
 /* ── Termin direkt buchen (Cal.com, lädt erst nach Klick) */
 type CalFn = ((...args: unknown[]) => void) & { q?: unknown[]; ns?: Record<string, unknown>; loaded?: boolean };
@@ -46,7 +49,9 @@ function loadCal(origin: string) {
   return cal;
 }
 
-function initBooking(wrap: HTMLElement, getName: () => string, getEmail: () => string) {
+type ScrollFn = (el: HTMLElement, offset?: number) => void;
+
+function initBooking(wrap: HTMLElement, getName: () => string, getEmail: () => string, scrollTo: ScrollFn) {
   const book = $<HTMLElement>('[data-book]', wrap);
   const btn = $<HTMLButtonElement>('[data-book-open]', wrap);
   const frame = $<HTMLElement>('[data-book-frame]', wrap);
@@ -68,11 +73,12 @@ function initBooking(wrap: HTMLElement, getName: () => string, getEmail: () => s
       layout: 'month_view',
       config: { name: getName(), email: getEmail(), theme: 'dark' },
     });
-    frame.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Kalender sauber unter die Kopfzeile holen, sobald er Höhe hat
+    window.setTimeout(() => scrollTo(frame, 32), 350);
   });
 }
 
-export function initContact({ reduced }: { reduced: boolean }) {
+export function initContact({ reduced, scrollTo }: { reduced: boolean; scrollTo: ScrollFn }) {
   const form = $<HTMLFormElement>('[data-contact-form]');
   if (!form) return;
   const wrap = form.closest<HTMLElement>('[data-cform-wrap]')!;
@@ -256,7 +262,7 @@ export function initContact({ reduced }: { reduced: boolean }) {
   });
 
   activate(0, false, true);
-  initBooking(wrap, () => val('name'), () => val('email'));
+  initBooking(wrap, () => val('name'), () => val('email'), scrollTo);
 
   /* ── Absenden */
   const showSuccess = (viaMail: boolean) => {
@@ -271,8 +277,7 @@ export function initContact({ reduced }: { reduced: boolean }) {
       form.hidden = true;
       success.hidden = false;
       success.focus({ preventScroll: true });
-      const top = success.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.22;
-      window.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
+      scrollTo(success, 120);
       if (reduced) return;
       const svg = $<SVGSVGElement>('svg', success)!;
       const s = hideSymbol(svg);
@@ -324,6 +329,14 @@ export function initContact({ reduced }: { reduced: boolean }) {
       window.location.href = `mailto:${mail}?subject=${encodeURIComponent('Anfrage Erstgespräch – ' + data.get('name'))}&body=${encodeURIComponent(body)}`;
       showSuccess(true);
       return;
+    }
+
+    // Web3Forms: Betreff mit Namen, „Antworten“ geht direkt an die anfragende Person
+    if (data.has('access_key')) {
+      data.set('subject', `Neue Anfrage von ${data.get('name')}${data.get('company') ? ' (' + data.get('company') + ')' : ''}`);
+      data.set('from_name', `${data.get('name')} über mo-digital.net`);
+      data.set('replyto', String(data.get('email')));
+      data.delete('website');
     }
 
     submit.setAttribute('aria-busy', 'true');

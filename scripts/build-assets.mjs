@@ -9,14 +9,36 @@ const src = (f) => new URL(`../brand-source/${f}`, import.meta.url);
 const out = (f) => new URL(`../public/${f}`, import.meta.url);
 
 const symbolOnCharcoal = await readFile(src('MO-Digital_Symbol_auf-Charcoal.svg'));
-// Browser-Tab: runde Fläche statt Quadrat (Symbol selbst bleibt unverändert), außen transparent
-const square = '<path d="M0 0H195V195H0Z" fill="#1b1b1a"/>';
-if (!symbolOnCharcoal.toString().includes(square)) throw new Error('Hintergrund im Original nicht gefunden');
-const symbolRound = Buffer.from(
-  symbolOnCharcoal.toString().replace(square, '<circle cx="97.5" cy="97.5" r="97.5" fill="#1b1b1a"/>'),
-);
-await writeFile(out('favicon.svg'), symbolRound);
 
+/* Browser-Tab: nur das Symbol, ohne Fläche – eng zugeschnitten (Pfade unverändert, nur der Bildausschnitt).
+   Hell auf dunkler Tab-Leiste, dunkel auf heller. */
+const crop = (svg) =>
+  Buffer.from(
+    svg
+      .toString()
+      .replace('width="102" height="102" viewBox="0 0 102 102"', 'width="78" height="78" viewBox="12 12 78 78"'),
+  );
+const symDark = await readFile(src('MO-Digital_Symbol_Primaer-dunkel_transparent.svg')); // für helle Leisten
+const symLight = await readFile(src('MO-Digital_Symbol_Negativ-hell_transparent.svg')); // für dunkle Leisten
+const symSilver = await readFile(src('MO-Digital_Symbol_Silber_transparent.svg')); // neutral (ICO)
+for (const f of [symDark, symLight, symSilver])
+  if (!f.toString().includes('viewBox="0 0 102 102"')) throw new Error('Symbol-Datei hat unerwartetes Format');
+
+// SVG mit Farbschema-Umschaltung (Pfade aus der Originaldatei, Farben aus der Markenpalette)
+const paths = [...symDark.toString().matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
+const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="78" height="78" viewBox="12 12 78 78">
+<style>path{fill:#1b1b1a}@media (prefers-color-scheme:dark){path{fill:#eeebe5}}</style>
+${paths.map((d) => `<path d="${d}"/>`).join('\n')}
+</svg>
+`;
+await writeFile(out('favicon.svg'), faviconSvg);
+
+const png = (svg, size) => sharp(crop(svg), { density: 600 }).resize(size, size).png();
+await png(symDark, 32).toFile(fileURLToPath(out('favicon-32-light.png')));
+await png(symLight, 32).toFile(fileURLToPath(out('favicon-32-dark.png')));
+await png(symSilver, 32).toFile(fileURLToPath(out('favicon-32.png')));
+
+// App-Icons (Homescreen): iOS/Android runden selbst ab – hier bleibt die Charcoal-Fläche
 for (const [name, size] of [
   ['apple-touch-icon.png', 180],
   ['icon-192.png', 192],
@@ -25,9 +47,8 @@ for (const [name, size] of [
   await sharp(symbolOnCharcoal, { density: 600 }).resize(size, size).png().toFile(fileURLToPath(out(name)));
 }
 
-await sharp(symbolRound, { density: 600 }).resize(32, 32).png().toFile(fileURLToPath(out('favicon-32.png')));
-// favicon.ico (PNG-in-ICO, 32×32, rund)
-const png32 = await sharp(symbolRound, { density: 600 }).resize(32, 32).png().toBuffer();
+// favicon.ico (PNG-in-ICO, 32×32, Silber – auf hellen und dunklen Leisten sichtbar)
+const png32 = await png(symSilver, 32).toBuffer();
 const header = Buffer.alloc(22);
 header.writeUInt16LE(0, 0);
 header.writeUInt16LE(1, 2);

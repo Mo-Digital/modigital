@@ -159,21 +159,22 @@ const calOrigin = (import.meta.env.PUBLIC_CAL_ORIGIN || 'https://cal.com').repla
 
   <!-- Erfolg -->
   <div class="csuccess" data-success hidden tabindex="-1" aria-labelledby="csuccess-title">
-    <AscentSymbol id="success-symbol" mode="static" class="csuccess-symbol" />
-    <p class="t-label text-silver" data-success-kicker>Anfrage gesendet</p>
-    <h3 id="csuccess-title" class="t-h2 mt-5" data-success-title>Danke<span data-success-name></span>.</h3>
-    <p class="t-lead mt-6 max-w-[22ch]" data-success-line>Du bist einen Schritt näher an deinem Ziel.</p>
-    <p class="mt-8 flex items-center gap-3 text-silver" data-success-note>
+    <div class="flex items-center gap-5">
+      <AscentSymbol id="success-symbol" mode="static" class="csuccess-symbol" />
+      <p class="t-label text-silver" data-success-kicker>Anfrage gesendet</p>
+    </div>
+    <h3 id="csuccess-title" class="csuccess-title mt-10" data-success-title>Danke<span data-success-name></span>.</h3>
+    <p class="csuccess-line mt-4" data-success-line>Du bist einen Schritt näher an deinem Ziel.</p>
+    <p class="mt-6 flex max-w-[46rem] items-center gap-3 text-silver" data-success-note>
       <span class="dot" style="width:7px;height:7px"></span>
       <span data-success-text>Ich melde mich innerhalb von 24 Stunden persönlich bei dir.</span>
     </p>
     {
       calLink && (
         <div class="cbook" data-book data-cal-link={calLink} data-cal-origin={calOrigin}>
-          <div class="hairline mt-12" />
-          <p class="t-label mt-10 text-silver">Noch schneller</p>
-          <p class="t-h3 mt-4 max-w-[24ch]">Wähl direkt einen Termin für dein Erstgespräch.</p>
-          <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <p class="t-label text-silver">Noch schneller</p>
+          <p class="cbook-title mt-3">Wähl direkt einen Termin für dein Erstgespräch.</p>
+          <div class="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4">
             <button type="button" class="btn" data-book-open>
               <span class="btn-dot" aria-hidden="true" />
               Termin wählen
@@ -182,7 +183,7 @@ const calOrigin = (import.meta.env.PUBLIC_CAL_ORIGIN || 'https://cal.com').repla
               Kalender in neuem Tab<span class="sr-only"> (öffnet Cal.com)</span>
             </a>
           </div>
-          <p class="mt-5 text-sm text-silver">
+          <p class="mt-5 text-sm text-silver/80">
             Der Kalender wird erst nach deinem Klick von Cal.com geladen.{' '}
             <a class="link" href="/datenschutz/">Datenschutz</a>
           </p>
@@ -476,14 +477,25 @@ const calOrigin = (import.meta.env.PUBLIC_CAL_ORIGIN || 'https://cal.com').repla
   }
 
   /* ── Erfolg */
+  .cbook {
+    margin-top: 3.5rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    max-width: 46rem;
+    border: 1px solid var(--color-graphite);
+    border-radius: 1.25rem;
+  }
+  .cbook-title {
+    font-weight: 600;
+    font-size: clamp(1.2rem, 1.6vw, 1.5rem);
+    line-height: 1.3;
+    max-width: 26ch;
+  }
   /* Schmal halten: Cal.com zeigt dann alles untereinander, ohne eigenen Scrollbereich – die Seite scrollt normal */
   .cbook-frame {
-    margin-top: 2rem;
-    max-width: 46rem;
-    min-height: 34rem;
-    border-radius: 1.25rem;
+    margin-top: 1.75rem;
+    min-height: 30rem;
+    border-radius: 0.9rem;
     overflow: hidden;
-    background: var(--color-graphite);
   }
   .cbook-frame[hidden] {
     display: none;
@@ -495,9 +507,20 @@ const calOrigin = (import.meta.env.PUBLIC_CAL_ORIGIN || 'https://cal.com').repla
     display: none;
   }
   :global(.csuccess-symbol) {
-    width: clamp(6rem, 12vw, 9rem);
+    width: 3.25rem;
     height: auto;
-    margin-bottom: 2rem;
-    margin-left: -0.6rem;
+    flex: none;
+  }
+  .csuccess-title {
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+    font-size: clamp(2.2rem, 4.2vw, 3.9rem);
+  }
+  .csuccess-line {
+    font-size: clamp(1.15rem, 1.5vw, 1.45rem);
+    line-height: 1.35;
+    max-width: 30ch;
   }
 </style>
