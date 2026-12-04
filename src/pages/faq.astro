@@ -1,0 +1,18 @@
+---
+/* Alte Adresse mo-digital.net/faq/ → FAQ-Bereich der Startseite */
+const target = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/#faq`;
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>FAQ | MO DIGITAL</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href="https://mo-digital.net/#faq" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+  </head>
+  <body>
+    <p><a href={target}>Weiter zu den häufigen Fragen</a></p>
+  </body>
+</html>
