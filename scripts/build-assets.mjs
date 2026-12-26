@@ -35,6 +35,8 @@ await writeFile(out('favicon.svg'), faviconSvg);
 const png = (svg, size) => sharp(crop(svg), { density: 600 }).resize(size, size).png();
 await png(symDark, 32).toFile(fileURLToPath(out('favicon-32-light.png')));
 await png(symLight, 32).toFile(fileURLToPath(out('favicon-32-dark.png')));
+await png(symDark, 96).toFile(fileURLToPath(out('icon-96-light.png'))); // Google-Ergebnisse und helle Leisten
+await png(symLight, 96).toFile(fileURLToPath(out('icon-96-dark.png'))); // dunkle Leisten
 await png(symSilver, 32).toFile(fileURLToPath(out('favicon-32.png')));
 
 // Apple-Icon (Safari nutzt es auch für Tabs): nur das Symbol in Silber, transparent, mit etwas Luft

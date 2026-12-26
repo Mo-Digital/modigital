@@ -18,6 +18,16 @@ const canonical = new URL(path, site.url).href;
 const preview = import.meta.env.PREVIEW === '1' || Boolean(base);
 const ogImage = new URL('/og-image.png', site.url).href;
 
+// Name der Website in den Google-Ergebnissen
+const ldSite = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'MO DIGITAL',
+  alternateName: ['Mo Digital', 'mo-digital.net'],
+  url: `${site.url}/`,
+  inLanguage: 'de',
+};
+
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
@@ -69,11 +79,21 @@ const ld = {
 
     <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
 
-    <link rel="icon" href="/favicon.ico?v=6" sizes="32x32" />
-    <link rel="icon" href="/favicon-32-light.png?v=6" sizes="32x32" type="image/png" media="(prefers-color-scheme: light)" />
-    <link rel="icon" href="/favicon-32-dark.png?v=6" sizes="32x32" type="image/png" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6" />
+    {/* Ein Icon in Charcoal (Google zeigt es auf Weiß). Im dunklen Modus tauscht das Script es gegen Bone.
+        /favicon.ico und /apple-touch-icon.png liegen im Hauptordner und werden dort automatisch gefunden. */}
+    <link rel="icon" href="/icon-96-light.png" sizes="96x96" type="image/png" data-icon />
+    <script is:inline>
+      (function () {
+        var icon = document.querySelector('[data-icon]');
+        var dark = window.matchMedia('(prefers-color-scheme: dark)');
+        var set = function () {
+          var next = icon.getAttribute('href').replace(/-(light|dark)\.png/, dark.matches ? '-dark.png' : '-light.png');
+          if (next !== icon.getAttribute('href')) icon.setAttribute('href', next);
+        };
+        set();
+        if (dark.addEventListener) dark.addEventListener('change', set);
+      })();
+    </script>
     <link rel="manifest" href="/site.webmanifest?v=6" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
@@ -89,6 +109,7 @@ const ld = {
     <meta property="og:image:alt" content="MO DIGITAL Logo auf Charcoal" />
     <meta name="twitter:card" content="summary_large_image" />
 
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(ldSite)} />}
     {schema && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
 
     <script is:inline>
